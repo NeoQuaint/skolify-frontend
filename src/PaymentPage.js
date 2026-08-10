@@ -45,10 +45,7 @@ const PaymentPage = () => {
   const [selectedUniversity, setSelectedUniversity] = useState(null);
   const [selectedCourses, setSelectedCourses] = useState({});
   const [selectedCourseNames, setSelectedCourseNames] = useState([]);
-  const [isTermSaleActive, setIsTermSaleActive] = useState(() => {
-    const saved = localStorage.getItem('isTermSaleActive');
-    return saved === 'true' || false;
-  });
+  const [isTermSaleActive, setIsTermSaleActive] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [showNotification, setShowNotification] = useState(false);
   const [notificationMessage, setNotificationMessage] = useState('');
@@ -91,8 +88,6 @@ const PaymentPage = () => {
     return saved ? JSON.parse(saved) : [];
   });
 
-  const TERM_SALE_PRICE = 249;
-  const TERM_SALE_UNI_COUNT = 4;
   const PRICE_PER_UNI = 59;
 
   const universityLogos = useMemo(() => ({
@@ -122,9 +117,9 @@ const PaymentPage = () => {
     'Sol Plaatje University': { code: 'SPU', logo: '/SPU.jpeg' },
   }), []);
 
-  // ✅ FIXED: WSU removed from no-fee list
+  // WSU and NWU moved to fee-required
   const noFeeUniversitiesList = useMemo(() => [
-    'University of Johannesburg', 'North-West University', 'University of Free State',
+    'University of Johannesburg', 'University of Free State',
     'University of Western Cape'
   ], []);
 
@@ -378,40 +373,13 @@ const PaymentPage = () => {
   const selectedUniCount = Object.keys(selectedCourses).length;
   const totalApplications = Object.values(selectedCourses).reduce((sum, courses) => sum + (courses?.length || 0), 0);
   const universitiesWithCourses = Object.values(selectedCourses).filter(courses => courses && courses.length > 0).length;
-  const totalCost = isTermSaleActive ? TERM_SALE_PRICE : universitiesWithCourses * PRICE_PER_UNI;
-
-  const handleTermSaleToggle = () => {
-    const newState = !isTermSaleActive;
-    setIsTermSaleActive(newState);
-    localStorage.setItem('isTermSaleActive', newState.toString());
-    if (newState) {
-      trackEvent('term_sale_activated');
-      if (selectedUniCount > TERM_SALE_UNI_COUNT) {
-        const codes = Object.keys(selectedCourses);
-        const updated = { ...selectedCourses };
-        for (let i = TERM_SALE_UNI_COUNT; i < codes.length; i++) delete updated[codes[i]];
-        setSelectedCourses(updated);
-        localStorage.setItem('selectedUniversityCourses', JSON.stringify(updated));
-        showNotificationMessage('3rd Term Sale activated! Limited to 4 universities.', 'info');
-      } else {
-        showNotificationMessage('3rd Term Sale activated! Select exactly 4 universities for R249.', 'success');
-      }
-    } else {
-      trackEvent('term_sale_deactivated');
-      showNotificationMessage('Switched to regular pricing: R59 per university.', 'info');
-    }
-  };
+  const totalCost = universitiesWithCourses * PRICE_PER_UNI;
 
   const handleUniversityClick = (university) => {
     if (!resultsUnlocked) return;
     const locked = isUniversityLocked(university.code, university.name);
     if (locked) {
       showNotificationMessage(`Click the 🔓 icon to unlock ${university.code}.`, 'warning');
-      return;
-    }
-    const isAlreadySelected = selectedCourses[university.code]?.length > 0;
-    if (isTermSaleActive && selectedUniCount >= TERM_SALE_UNI_COUNT && !isAlreadySelected) {
-      showNotificationMessage(`3rd Term Sale limited to ${TERM_SALE_UNI_COUNT} universities.`, 'warning');
       return;
     }
     trackEvent('university_selected', { university: university.code, name: university.name });
@@ -536,12 +504,6 @@ const PaymentPage = () => {
     const uni = expandedUniversity.university;
     const code = uni.code;
     const temp = tempSelections[code] || [];
-    const isNew = !selectedCourses[code];
-    const newTotal = Object.keys(selectedCourses).length + (isNew ? 1 : 0);
-    if (isNew && isTermSaleActive && newTotal > TERM_SALE_UNI_COUNT) {
-      showNotificationMessage(`3rd Term Sale limited to ${TERM_SALE_UNI_COUNT} universities.`, 'warning');
-      return;
-    }
     const updated = { ...selectedCourses, [code]: temp };
     setSelectedCourses(updated);
     localStorage.setItem('selectedUniversityCourses', JSON.stringify(updated));
@@ -614,8 +576,8 @@ const PaymentPage = () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ 
-          selectedPackage: isTermSaleActive ? 'term_sale' : 'per_university', 
-          isTermSale: isTermSaleActive, 
+          selectedPackage: 'per_university', 
+          isTermSale: false, 
           universities: universitiesData, 
           totalCourses, 
           totalUniversities, 
@@ -659,12 +621,11 @@ const PaymentPage = () => {
     const selectedCount = Object.keys(selectedCourses).length;
     if (selectedCount === 0) { showNotificationMessage('Select at least one university.', 'warning'); return; }
     if (universitiesWithCourses === 0) { showNotificationMessage('Select at least one course.', 'warning'); return; }
-    if (isTermSaleActive && selectedCount !== TERM_SALE_UNI_COUNT) { showNotificationMessage(`3rd Term Sale requires exactly ${TERM_SALE_UNI_COUNT} universities.`, 'warning'); return; }
 
     setIsProcessingPayment(true);
     
-    saveAttemptSilent(totalCost, isTermSaleActive ? 'term_sale' : 'per_university');
-    trackEvent('payment_initiated', { pricingType: isTermSaleActive ? 'term_sale' : 'per_university', price: totalCost, universityCount: selectedUniCount, courseCount: totalApplications });
+    saveAttemptSilent(totalCost, 'per_university');
+    trackEvent('payment_initiated', { pricingType: 'per_university', price: totalCost, universityCount: selectedUniCount, courseCount: totalApplications });
     
     const trackingNumber = await savePaymentSelectionToDatabase();
     
@@ -900,12 +861,6 @@ const PaymentPage = () => {
           </div>
         )}
 
-        <div className="simple-usage-stats">
-          <span>Universities: {selectedUniCount}{isTermSaleActive ? `/${TERM_SALE_UNI_COUNT}` : ''}</span>
-          <span>Courses: {totalApplications}</span>
-          <span className="total-cost-display">Total: R{totalCost}</span>
-        </div>
-
         {isLoading ? (
           <div className="simple-loading"><FaSpinner className="spinner" /><p>Loading universities...</p></div>
         ) : (
@@ -920,9 +875,8 @@ const PaymentPage = () => {
                   {noFeeUniversities.map(uni => {
                     const isSelected = selectedCourses[uni.code]?.length > 0;
                     const courseCount = selectedCourses[uni.code]?.length || 0;
-                    const isFull = isTermSaleActive && selectedUniCount >= TERM_SALE_UNI_COUNT && !isSelected;
                     const locked = isUniversityLocked(uni.code, uni.name);
-                    const disabled = (isFull || locked) && !isSelected;
+                    const disabled = locked && !isSelected;
                     return (
                       <div key={uni.id} className={`simple-uni-card ${isSelected ? 'selected' : ''} ${disabled ? 'disabled' : ''}`} onClick={() => !disabled && handleUniversityClick(uni)}>
                         <div className="simple-uni-logo">
@@ -956,9 +910,8 @@ const PaymentPage = () => {
                   {feeUniversities.map(uni => {
                     const isSelected = selectedCourses[uni.code]?.length > 0;
                     const courseCount = selectedCourses[uni.code]?.length || 0;
-                    const isFull = isTermSaleActive && selectedUniCount >= TERM_SALE_UNI_COUNT && !isSelected;
                     const locked = isUniversityLocked(uni.code, uni.name);
-                    const disabled = (isFull || locked) && !isSelected;
+                    const disabled = locked && !isSelected;
                     return (
                       <div key={uni.id} className={`simple-uni-card ${isSelected ? 'selected' : ''} ${disabled ? 'disabled' : ''}`} onClick={() => !disabled && handleUniversityClick(uni)}>
                         <div className="simple-uni-logo">
@@ -1012,34 +965,11 @@ const PaymentPage = () => {
           </div>
         )}
 
-        {!isTermSaleActive && (
-          <div className="regular-pricing-info">
-            <span>R{PRICE_PER_UNI} per university application (N.B Skolify does not cover application fees)</span>
-          </div>
-        )}
-
-        <div className="bottom-checkout-section">
-          <div className={`term-sale-banner ${isTermSaleActive ? 'active' : ''}`} onClick={handleTermSaleToggle}>
-            <div className="term-sale-content">
-              <div className="term-sale-left">
-                <FaTag className="term-sale-tag-icon" />
-                <div className="term-sale-text">
-                  <span className="term-sale-label">3rd Term Sale</span>
-                  <span className="term-sale-desc">4 universities + free NSFAS</span>
-                </div>
-              </div>
-              <div className="term-sale-right">
-                <span className="term-sale-price">R{TERM_SALE_PRICE}</span>
-                <div className={`term-select-dot ${isTermSaleActive ? 'filled' : ''}`}></div>
-              </div>
-            </div>
-          </div>
-
-          <div className="apply-section-inline">
-            <button className="primary-btn-full" onClick={handleApply} disabled={isSavingSelection || isProcessingPayment || !resultsUnlocked}>
-              {isSavingSelection || isProcessingPayment ? <><FaSpinner className="spinner-icon" /> Saving...</> : 'Apply'}
-            </button>
-          </div>
+       
+        <div className="apply-section-inline">
+          <button className="primary-btn-full" onClick={handleApply} disabled={isSavingSelection || isProcessingPayment || !resultsUnlocked}>
+            {isSavingSelection || isProcessingPayment ? <><FaSpinner className="spinner-icon" /> Saving...</> : 'Consult'}
+          </button>
         </div>
 
         <div className="contact-support">
@@ -1254,7 +1184,7 @@ const PaymentPage = () => {
         isOpen={showMoneyModal} 
         onClose={() => setShowMoneyModal(false)} 
         totalAmount={totalCost} 
-        selectedPackage={isTermSaleActive ? 'term_sale' : 'per_university'} 
+        selectedPackage="per_university" 
         onPaymentComplete={(result) => {
           setShowMoneyModal(false);
           if (result.success) {

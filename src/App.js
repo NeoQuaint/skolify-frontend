@@ -12,6 +12,7 @@ import Bursary from './Bursary';
 import JuneSpecial from './JuneSpecial';
 import FreemiumFriday from './FreemiumFriday';
 import QuickApply from './QuickApply';
+import Consultation from './Consultation';
 import PaymentSuccess from './Pages/PaymentSuccess';
 import PaymentCancel from './Pages/PaymentCancel';
 import PaymentError from './Pages/PaymentError';
@@ -1363,6 +1364,7 @@ function App() {
         <Route path="/june" element={<JuneSpecial />} />
         <Route path="/freemium-friday" element={<FreemiumFriday />} />
         <Route path="/quick-apply" element={<QuickApply />} />
+        <Route path="/consultation" element={<Consultation />} />
         <Route path="/accommodation" element={<Accommodation />} />
         <Route path="/bursary" element={<Bursary />} />
         <Route path="/terms" element={<TermsAndConditions />} />
