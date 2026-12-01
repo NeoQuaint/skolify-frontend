@@ -5,6 +5,7 @@ import Money from './Money';
 import { FaUniversity, FaSpinner, FaCheck, FaTimes, FaInfoCircle, FaBook, FaCheckCircle, FaSearch, FaExchangeAlt, FaArrowLeft, FaMagic, FaCopy, FaHistory, FaLock, FaUnlock, FaCommentDots, FaTag, FaCreditCard, FaUserCircle, FaSignOutAlt, FaUser } from 'react-icons/fa';
 import API_URL from './config';
 import { submitPayfastCheckout } from './payfastCheckout';
+import { watchPaymentStatus } from './watchPaymentStatus';
 
 const trackEvent = (eventType, eventData = {}) => {
   const token = localStorage.getItem('authToken');
@@ -230,7 +231,7 @@ const PaymentPage = () => {
           } catch (e) {}
           
           setShowR19Paywall(true);
-          setR19Error('Complete payment in the opened tab, or try again.');
+          setR19Error('Waiting for payment confirmation. If you already paid, do not pay again; this page will check automatically.');
         } else {
           setShowR19Paywall(true);
         }
@@ -243,6 +244,31 @@ const PaymentPage = () => {
 
     checkR19Status();
   }, []);
+
+  useEffect(() => watchPaymentStatus({
+    hasPending: () => localStorage.getItem('r19_payment_pending') === 'true',
+    check: async () => {
+      const token = localStorage.getItem('authToken');
+      if (!token) return false;
+      const response = await fetch(`${API_URL}/api/payment/check-r19-status`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await response.json();
+      return response.ok && data.success === true && data.hasPaid === true;
+    },
+    onConfirmed: () => {
+      localStorage.setItem('r19_paid', 'true');
+      localStorage.removeItem('r19_payment_pending');
+      localStorage.removeItem('r19_checkout_id');
+      setResultsUnlocked(true);
+      setShowR19Paywall(false);
+      setIsCheckingR19(false);
+      setIsPayingR19(false);
+      setR19Error('');
+      setR19PollingInterval(null);
+      setR19Timeout(null);
+    }
+  }), []);
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, []);
 
@@ -727,6 +753,17 @@ const PaymentPage = () => {
         throw new Error('Invalid response from server. Please try again.');
       }
 
+      if (createData.alreadyPaid) {
+        if (paymentWindow) paymentWindow.close();
+        localStorage.setItem('r19_paid', 'true');
+        localStorage.removeItem('r19_payment_pending');
+        localStorage.removeItem('r19_checkout_id');
+        setResultsUnlocked(true);
+        setShowR19Paywall(false);
+        setIsPayingR19(false);
+        setR19Error('');
+        return;
+      }
       if (!createData.success) {
         if (paymentWindow) paymentWindow.close();
         throw new Error(createData.error || 'Failed to create payment. Please try again.');
@@ -776,7 +813,7 @@ const PaymentPage = () => {
         setR19PollingInterval(null);
         if (localStorage.getItem('r19_payment_pending') === 'true') {
           setIsPayingR19(false);
-          setR19Error('Payment not confirmed after 5 minutes. Please try again or contact support.');
+          setR19Error('Confirmation is delayed. Do not pay again. We will keep checking while this page is open.');
         }
       }, 300000);
 
