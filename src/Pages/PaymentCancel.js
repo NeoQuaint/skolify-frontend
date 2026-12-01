@@ -35,7 +35,7 @@ const PaymentCancel = () => {
         <h1>Payment Cancelled</h1>
         
         <div className="result-message">
-          <p>Your payment was cancelled. No charges have been made to your account.</p>
+          <p>Checkout was cancelled. If you completed a payment, allow time for confirmation before paying again.</p>
           <p>You can try again whenever you're ready.</p>
         </div>
         

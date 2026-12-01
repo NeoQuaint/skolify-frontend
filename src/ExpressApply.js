@@ -1,3 +1,4 @@
+import { submitPayfastCheckout } from './payfastCheckout';
 // src/ExpressApply.js
 import React, { useState } from 'react';
 import './Money.css';
@@ -162,11 +163,7 @@ const ExpressApply = () => {
         
         setIsSuccess(true);
         
-        setTimeout(() => {
-          if (data.redirectUrl) {
-            window.location.href = data.redirectUrl;
-          }
-        }, 2000);
+        submitPayfastCheckout(data, null);
       } else {
         setError(data.error || 'Something went wrong. Please try again.');
         setIsSubmitting(false);

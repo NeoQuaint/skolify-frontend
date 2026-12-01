@@ -9,6 +9,7 @@ import {
   FaMoneyBillWave, FaSave
 } from 'react-icons/fa';
 import API_URL from './config';
+import { submitPayfastCheckout } from './payfastCheckout';
 
 const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplete }) => {
   const navigate = useNavigate();
@@ -26,8 +27,7 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
   const [showSaveForLaterPopup, setShowSaveForLaterPopup] = useState(false);
   const [isSavingForLater, setIsSavingForLater] = useState(false);
   
-  // Yoco checkout states
-  const [yocoPollingInterval, setYocoPollingInterval] = useState(null);
+  const [payfastPollingInterval, setPayfastPollingInterval] = useState(null);
   const [isWaitingForPayment, setIsWaitingForPayment] = useState(false);
   const [paymentError, setPaymentError] = useState('');
   
@@ -76,9 +76,9 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
   // Cleanup polling on unmount
   useEffect(() => {
     return () => {
-      if (yocoPollingInterval) clearInterval(yocoPollingInterval);
+      if (payfastPollingInterval) clearInterval(payfastPollingInterval);
     };
-  }, [yocoPollingInterval]);
+  }, [payfastPollingInterval]);
 
   useEffect(() => {
     const checkPaymentHistory = async () => {
@@ -295,10 +295,11 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
       if (response.ok) {
         console.log('✅ Profile data saved');
       } else {
-        console.error('Profile save failed:', response.status);
+        throw new Error('Could not save your application details. Please try again before paying.');
       }
     } catch (error) {
       console.error('Error saving profile:', error);
+      throw error;
     }
   };
 
@@ -333,183 +334,6 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
     }
   };
 
-  const saveApplicationData = async (transactionId) => {
-    const token = localStorage.getItem('authToken');
-    const pendingSummary = sessionStorage.getItem('pendingApplicationSummary');
-    let applicationData = {};
-    
-    if (pendingSummary) {
-      const summary = JSON.parse(pendingSummary);
-      applicationData = {
-        firstName: formData.firstName,
-        middleName: formData.middleName,
-        lastName: formData.lastName,
-        idNumber: formData.idNumber,
-        dateOfBirth: formData.dateOfBirth && formData.dateOfBirth !== '' ? formData.dateOfBirth : null,
-        gender: formData.gender,
-        nationality: formData.nationality,
-        homeLanguage: formData.homeLanguage,
-        email: formData.email,
-        phoneNumber: formData.phoneNumber,
-        whatsappNumber: formData.whatsappNumber,
-        address: formData.address,
-        suburb: formData.suburb,
-        city: formData.city,
-        province: formData.province,
-        postalCode: formData.postalCode,
-        previousSchool: formData.previousSchool,
-        previousSchoolProvince: formData.previousSchoolProvince,
-        previousSchoolYear: formData.previousSchoolYear,
-        kinName: formData.kinName,
-        kinRelationship: formData.kinRelationship,
-        kinIdNumber: formData.kinIdNumber,
-        kinGender: formData.kinGender,
-        kinPhone: formData.kinPhone,
-        kinEmail: formData.kinEmail,
-        requiresNsfas: requiresNsfas,
-        documents: {
-          id: documents.id.path || null,
-          results: documents.results.path || null
-        },
-        package: summary.package,
-        universities: summary.universities,
-        totalCourses: summary.totalCourses,
-        totalUniversities: summary.totalUniversities,
-        totalCost: summary.totalCost,
-        courseDetails: summary.courseDetails
-      };
-    }
-    
-    await saveSmartClassLead();
-    await saveProfileData();
-    
-    const orderResponse = await fetch(`${API_URL}/api/payment/submit-order`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        email: formData.email,
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        phoneNumber: formData.phoneNumber,
-        whatsappNumber: formData.whatsappNumber,
-        gender: formData.gender,
-        province: formData.province,
-        city: formData.city,
-        homeLanguage: formData.homeLanguage,
-        nationality: formData.nationality,
-        idNumber: formData.idNumber,
-        dateOfBirth: formData.dateOfBirth,
-        kinName: formData.kinName,
-        kinPhone: formData.kinPhone,
-        kinIdNumber: formData.kinIdNumber,
-        kinGender: formData.kinGender,
-        requiresNsfas: requiresNsfas,
-        package: applicationData.package,
-        amount: totalAmount,
-        universities: applicationData.universities,
-        courses: applicationData.courseDetails,
-        transactionId: transactionId,
-        paymentMethod: 'yoco',
-        isUpgrading: isUpgrading,
-        needsHelp: needsHelp,
-        hasLaptop: hasLaptop
-      })
-    });
-    
-    if (!orderResponse.ok) {
-      const errorData = await orderResponse.json();
-      throw new Error(`Order submission failed: ${errorData.error || errorData.message}`);
-    }
-    
-    const orderResult = await orderResponse.json();
-    let trackingNumber = orderResult.trackingNumber;
-    
-    if (!trackingNumber) {
-      throw new Error('No tracking number received from server');
-    }
-    
-    console.log('✅ Got tracking number:', trackingNumber);
-    
-    if (applicationData.package) {
-      try {
-        await fetch(`${API_URL}/api/payment/save-selection`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            selectedPackage: applicationData.package,
-            universities: applicationData.universities,
-            totalCourses: applicationData.totalCourses,
-            totalUniversities: applicationData.totalUniversities,
-            totalCost: applicationData.totalCost,
-            courseDetails: applicationData.courseDetails
-          })
-        });
-      } catch (paymentError) {
-        console.error('❌ Payment selection error:', paymentError);
-      }
-    }
-    
-    const appResponse = await fetch(`${API_URL}/api/applications/create`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        tracking_number: trackingNumber,
-        firstName: formData.firstName,
-        middleName: formData.middleName,
-        lastName: formData.lastName,
-        idNumber: formData.idNumber,
-        dateOfBirth: formData.dateOfBirth && formData.dateOfBirth !== '' ? formData.dateOfBirth : null,
-        gender: formData.gender,
-        email: formData.email,
-        phoneNumber: formData.phoneNumber,
-        whatsappNumber: formData.whatsappNumber,
-        address: formData.address,
-        suburb: formData.suburb,
-        city: formData.city,
-        province: formData.province,
-        postalCode: formData.postalCode,
-        homeLanguage: formData.homeLanguage,
-        nationality: formData.nationality,
-        previousSchool: formData.previousSchool,
-        previousSchoolProvince: formData.previousSchoolProvince,
-        previousSchoolYear: formData.previousSchoolYear,
-        kinName: formData.kinName,
-        kinPhone: formData.kinPhone,
-        kinRelationship: formData.kinRelationship,
-        kinIdNumber: formData.kinIdNumber,
-        kinGender: formData.kinGender,
-        kinEmail: formData.kinEmail,
-        requiresNsfas: requiresNsfas,
-        documents: {
-          id: documents.id.path || null,
-          results: documents.results.path || null
-        }
-      })
-    });
-    
-    if (!appResponse.ok) {
-      const errorData = await appResponse.json();
-      throw new Error(`Application save failed: ${errorData.error || errorData.message}`);
-    }
-    
-    console.log('✅ Application saved');
-    
-    localStorage.setItem('paymentTrackingNumber', trackingNumber);
-    sessionStorage.removeItem('pendingApplicationSummary');
-    
-    return trackingNumber;
-  };
-
-  // Save profile without payment (for "Save for Later")
   const saveProfileForLater = async () => {
     setIsSavingForLater(true);
     
@@ -560,6 +384,7 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
     setIsProcessing(true);
     setError('');
     setPaymentError('');
+    const paymentWindow = window.open('', '_blank');
 
     const token = localStorage.getItem('authToken');
     const user = JSON.parse(localStorage.getItem('user') || '{}');
@@ -579,11 +404,11 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
     }
 
     try {
-      // Save profile and SmartClass lead (non-blocking)
-      saveProfileData().catch(e => console.error('Profile save error:', e));
-      saveSmartClassLead().catch(e => console.error('SmartClass lead error:', e));
+      // ✅ AWAIT profile save BEFORE creating checkout
+      await saveProfileData();
+      await saveSmartClassLead().catch(e => console.error('SmartClass lead error:', e));
       
-      // Create Yoco checkout
+      // Create PayFast checkout
       const createResponse = await fetch(`${API_URL}/api/payment/create-application-checkout`, {
         method: 'POST',
         headers: {
@@ -596,7 +421,11 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
           name: `${formData.firstName || user.firstName || ''} ${formData.lastName || user.lastName || ''}`.trim() || 'Student',
           universities: universitiesData,
           selectedPackage: pkg,
-          isTermSale: isTermSale
+          isTermSale: isTermSale,
+          applicationDetails: {
+            middleName: formData.middleName, requiresNsfas, isUpgrading, needsHelp,
+            documents: { id: documents.id.path || null, results: documents.results.path || null }
+          }
         })
       });
 
@@ -609,8 +438,7 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
       localStorage.setItem('application_checkout_id', createData.checkoutId);
       localStorage.setItem('application_payment_pending', 'true');
 
-      // Open Yoco checkout in new tab
-      window.open(createData.redirectUrl, '_blank');
+      submitPayfastCheckout(createData, paymentWindow);
 
       // Show waiting state
       setIsProcessing(false);
@@ -632,22 +460,11 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
 
           if (verifyData.success && verifyData.status === 'completed') {
             clearInterval(interval);
-            setYocoPollingInterval(null);
+            setPayfastPollingInterval(null);
             localStorage.removeItem('application_payment_pending');
             localStorage.removeItem('application_checkout_id');
             
-            // NOW save application data after payment confirmed
-            try {
-              const pendingSummary2 = sessionStorage.getItem('pendingApplicationSummary');
-              if (pendingSummary2) {
-                const trackingNumber = await saveApplicationData(createData.checkoutId);
-                localStorage.setItem('paymentTrackingNumber', trackingNumber);
-                console.log('✅ Application saved with tracking:', trackingNumber);
-              }
-            } catch (saveError) {
-              console.error('Application save error:', saveError);
-            }
-            
+            // The verified server notification persists the application and order.
             localStorage.removeItem('selectedUniversityCourses');
             localStorage.removeItem('isTermSaleActive');
             setIsWaitingForPayment(false);
@@ -664,19 +481,20 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
         }
       }, 3000);
 
-      setYocoPollingInterval(interval);
+      setPayfastPollingInterval(interval);
 
       // Timeout after 5 minutes
       setTimeout(() => {
         clearInterval(interval);
-        setYocoPollingInterval(null);
-        if (isWaitingForPayment) {
+        setPayfastPollingInterval(null);
+        if (localStorage.getItem('application_payment_pending') === 'true') {
           setIsWaitingForPayment(false);
           setPaymentError('Payment not confirmed. Please contact support if you completed the payment.');
         }
       }, 300000);
 
     } catch (error) {
+      if (paymentWindow && !paymentWindow.closed) paymentWindow.close();
       setError(error.message || 'Payment failed. Please try again.');
       setIsProcessing(false);
     }
@@ -1328,7 +1146,7 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
             </div>
 
             <p className="secure-payment">
-              🔒 Secure payment via Yoco
+              🔒 Secure payment via Payfast
             </p>
           </form>
         </div>

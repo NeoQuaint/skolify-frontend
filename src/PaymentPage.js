@@ -4,6 +4,7 @@ import './PaymentPage.css';
 import Money from './Money';
 import { FaUniversity, FaSpinner, FaCheck, FaTimes, FaInfoCircle, FaBook, FaCheckCircle, FaSearch, FaExchangeAlt, FaArrowLeft, FaMagic, FaCopy, FaHistory, FaLock, FaUnlock, FaCommentDots, FaTag, FaCreditCard, FaUserCircle, FaSignOutAlt, FaUser } from 'react-icons/fa';
 import API_URL from './config';
+import { submitPayfastCheckout } from './payfastCheckout';
 
 const trackEvent = (eventType, eventData = {}) => {
   const token = localStorage.getItem('authToken');
@@ -175,12 +176,8 @@ const PaymentPage = () => {
     const checkR19Status = async () => {
       setIsCheckingR19(true);
       
-      if (localStorage.getItem('r19_paid') === 'true') {
-        setResultsUnlocked(true);
-        setShowR19Paywall(false);
-        setIsCheckingR19(false);
-        return;
-      }
+      // Cached browser flags are not proof of payment. Always check the account.
+      localStorage.removeItem('r19_paid');
       
       const token = localStorage.getItem('authToken');
       
@@ -687,7 +684,7 @@ const PaymentPage = () => {
     if (isPayingR19) return;
     
     setIsPayingR19(true);
-    setR19Error('Connecting to Yoco...');
+    setR19Error('Connecting to PayFast...');
 
     // Open blank tab FIRST (before any await) — this beats popup blockers
     const paymentWindow = window.open('', '_blank');
@@ -738,13 +735,8 @@ const PaymentPage = () => {
       localStorage.setItem('r19_checkout_id', createData.checkoutId);
       localStorage.setItem('r19_payment_pending', 'true');
 
-      // Redirect the already-open window to Yoco
-      if (paymentWindow) {
-        paymentWindow.location.href = createData.redirectUrl;
-      } else {
-        // Fallback if popup was still blocked
-        window.location.href = createData.redirectUrl;
-      }
+      // Redirect the already-open window to PayFast
+      submitPayfastCheckout(createData, paymentWindow);
 
       setR19Error('Complete payment in the opened tab. Waiting for confirmation...');
 
@@ -782,7 +774,7 @@ const PaymentPage = () => {
       const timeout = setTimeout(() => {
         clearInterval(interval);
         setR19PollingInterval(null);
-        if (!resultsUnlocked) {
+        if (localStorage.getItem('r19_payment_pending') === 'true') {
           setIsPayingR19(false);
           setR19Error('Payment not confirmed after 5 minutes. Please try again or contact support.');
         }
@@ -875,12 +867,12 @@ const PaymentPage = () => {
               disabled={isPayingR19}
             >
               {isPayingR19 ? (
-                <><FaSpinner className="spinner-icon" /> Connecting to Yoco...</>
+                <><FaSpinner className="spinner-icon" /> Connecting to PayFast...</>
               ) : (
                 <><FaCreditCard /> Pay R19 — Unlock Results</>
               )}
             </button>
-            <p className="r19-secure-text">🔒 Secure payment via Yoco</p>
+            <p className="r19-secure-text">🔒 Secure payment via PayFast</p>
           </div>
         </div>
       )}

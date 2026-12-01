@@ -1083,7 +1083,7 @@ function TermsAndConditions() {
               <p>Skolify offers a once-off R19 Results Unlock service that allows users to view all universities and courses they qualify for based on their academic results entered on the Platform.</p>
               <ul>
                 <li>The R19 fee is a once-off payment for lifetime access to your personalized qualifying results on the Platform.</li>
-                <li>Payment is processed securely via Yoco, a PCI-compliant payment gateway.</li>
+                <li>Payment is processed securely via PayFast, a PCI-compliant payment gateway.</li>
                 <li>Once payment is confirmed, your results are unlocked immediately and remain accessible whenever you log into your account.</li>
                 <li><strong>Refund Policy for R19:</strong> The R19 Results Unlock fee is generally non-refundable. By paying R19, you acknowledge that the service provides immediate access to digital content (your qualifying universities and courses). Dissatisfaction with the results does not qualify for a refund. A refund may only be considered if a technical error on Skolify's part prevents you from accessing the results after payment. Refund requests must be submitted to skolifyteam@gmail.com within 48 hours of payment.</li>
               </ul>
@@ -1240,7 +1240,7 @@ function PrivacyPolicy() {
                 <li><strong>Contact Information:</strong> Email address, phone number, WhatsApp number, physical address</li>
                 <li><strong>Academic Information:</strong> Subjects, marks, APS scores, educational history</li>
                 <li><strong>Application Information:</strong> Courses selected, universities chosen, application status</li>
-                <li><strong>Payment Information:</strong> Transaction details (payment information is processed by secure third-party payment gateways including Yoco)</li>
+                <li><strong>Payment Information:</strong> Transaction details (payment information is processed by secure third-party payment gateways including PayFast)</li>
                 <li><strong>Technical Data:</strong> IP address, browser type, device information, usage data</li>
               </ul>
             </div>
@@ -1274,7 +1274,7 @@ function PrivacyPolicy() {
               <p>We may share your information with:</p>
               <ul>
                 <li><strong>Educational Institutions:</strong> To submit your applications and facilitate the admissions process</li>
-                <li><strong>Service Providers:</strong> Third parties who assist us with payment processing (Yoco), hosting, analytics, and customer support</li>
+                <li><strong>Service Providers:</strong> Third parties who assist us with payment processing (PayFast), hosting, analytics, and customer support</li>
                 <li><strong>Legal Authorities:</strong> When required by law or to protect our rights</li>
               </ul>
               <p>We do not sell your personal information to third parties.</p>
