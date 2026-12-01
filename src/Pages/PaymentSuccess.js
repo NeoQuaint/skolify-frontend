@@ -1,3 +1,4 @@
+import authFetch from '../authFetch';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FaCheckCircle, FaSpinner } from 'react-icons/fa';
@@ -33,7 +34,7 @@ export default function PaymentSuccess() {
     setStatus('pending');
     const check = async () => {
       try {
-        const response = await fetch(`${API_URL}/api/payment/verify-${guest ? 'express' : application ? 'application' : 'r19'}-payment`, {
+        const response = await authFetch(`${API_URL}/api/payment/verify-${guest ? 'express' : application ? 'application' : 'r19'}-payment`, {
           method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify({ checkoutId, accessToken }), signal: controller.signal
         });

@@ -1,3 +1,4 @@
+import authFetch from './authFetch';
 import React, { useState } from 'react';
 import { FaTimes, FaCheck, FaSpinner, FaLock, FaExclamationTriangle } from 'react-icons/fa';
 import './PasswordChange.css';
@@ -82,7 +83,7 @@ const PasswordChange = ({ onClose, onSuccess }) => {
     try {
       const token = localStorage.getItem('authToken');
       
-      const response = await fetch(`${API_URL}/api/auth/change-password`, {
+      const response = await authFetch(`${API_URL}/api/auth/change-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

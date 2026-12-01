@@ -1,3 +1,5 @@
+import { signOut } from './authFetch';
+import authFetch from './authFetch';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Dashboard.css';
@@ -7,7 +9,7 @@ import API_URL from './config';
 
 const trackEvent = (eventType, eventData = {}) => {
   const token = localStorage.getItem('authToken');
-  fetch(`${API_URL}/api/track-event`, {
+  authFetch(`${API_URL}/api/track-event`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -30,7 +32,7 @@ function CourseDetailModal({ course, onClose }) {
       if (!course) return;
       setIsLoading(true);
       try {
-        const response = await fetch(`${API_URL}/api/courses/${course.id}/additional-info`);
+        const response = await authFetch(`${API_URL}/api/courses/${course.id}/additional-info`);
         let additionalInfo = [];
         if (response.ok) {
           const data = await response.json();
@@ -322,7 +324,7 @@ const Dashboard = () => {
         step: data.step || 1
       };
       
-      await fetch(`${API_URL}/api/payment/save-progress`, {
+      await authFetch(`${API_URL}/api/payment/save-progress`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify(trimmedData)
@@ -342,7 +344,7 @@ const Dashboard = () => {
       }
       
       try {
-        const response = await fetch(`${API_URL}/api/payment/load-progress?_=${Date.now()}`, {
+        const response = await authFetch(`${API_URL}/api/payment/load-progress?_=${Date.now()}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -436,10 +438,10 @@ const Dashboard = () => {
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000);
-        const testResponse = await fetch(`${API_URL}/api/test`, { signal: controller.signal });
+        const testResponse = await authFetch(`${API_URL}/api/test`, { signal: controller.signal });
         clearTimeout(timeoutId);
         if (!testResponse.ok) throw new Error(`Backend responded with status: ${testResponse.status}`);
-        const coursesResponse = await fetch(`${API_URL}/api/courses`);
+        const coursesResponse = await authFetch(`${API_URL}/api/courses`);
         if (coursesResponse.ok) {
           const coursesData = await coursesResponse.json();
           setBackendData({ isConnected: true, courses: coursesData, isLoading: false, error: null });
@@ -470,7 +472,7 @@ const Dashboard = () => {
         .map(subject => ({ subject_name: subject.subject, mark: parseInt(subject.mark) }));
       if (subjectsData.length === 0) throw new Error('Please enter at least one subject mark');
       if (!backendData.isConnected) throw new Error('Backend server is not connected');
-      const response = await fetch(`${API_URL}/api/eligible-courses`, {
+      const response = await authFetch(`${API_URL}/api/eligible-courses`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ subjects: subjectsData })
       });
@@ -632,7 +634,7 @@ const Dashboard = () => {
 
       {localStorage.getItem('authToken') && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', maxWidth: '480px', margin: '0 auto', padding: '16px 20px 0' }}>
-          <button onClick={() => { localStorage.clear(); sessionStorage.clear(); navigate('/'); }}
+          <button onClick={() => { signOut(); localStorage.clear(); sessionStorage.clear(); navigate('/'); }}
             style={{ background: 'none', border: 'none', fontSize: '12px', fontWeight: 500, color: '#94a3b8', cursor: 'pointer', fontFamily: 'inherit', padding: '4px 8px' }}>
             Logout
           </button>

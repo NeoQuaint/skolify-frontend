@@ -1,3 +1,4 @@
+import authFetch from './authFetch';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Money.css';
@@ -90,7 +91,7 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
       }
       
       try {
-        const response = await fetch(`${API_URL}/api/user/completed-payments`, {
+        const response = await authFetch(`${API_URL}/api/user/completed-payments`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         
@@ -119,7 +120,7 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
       setIsLoadingProfile(true);
       
       try {
-        const response = await fetch(`${API_URL}/api/user/profile`, {
+        const response = await authFetch(`${API_URL}/api/user/profile`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         
@@ -186,7 +187,7 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
     formDataFile.append(type, file);
     
     try {
-      const response = await fetch(`${API_URL}/api/upload-documents`, {
+      const response = await authFetch(`${API_URL}/api/upload-documents`, {
         method: 'POST',
         body: formDataFile
       });
@@ -253,7 +254,7 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
     if (!token) return;
     
     try {
-      const response = await fetch(`${API_URL}/api/user/profile`, {
+      const response = await authFetch(`${API_URL}/api/user/profile`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -309,7 +310,7 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
     
     const token = localStorage.getItem('authToken');
     try {
-      await fetch(`${API_URL}/api/smartclass/lead`, {
+      await authFetch(`${API_URL}/api/smartclass/lead`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -355,7 +356,7 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
           status: 'pending_payment'
         };
         
-        await fetch(`${API_URL}/api/payment/save-selection`, {
+        await authFetch(`${API_URL}/api/payment/save-selection`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -409,7 +410,7 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
       await saveSmartClassLead().catch(e => console.error('SmartClass lead error:', e));
       
       // Create PayFast checkout
-      const createResponse = await fetch(`${API_URL}/api/payment/create-application-checkout`, {
+      const createResponse = await authFetch(`${API_URL}/api/payment/create-application-checkout`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -447,7 +448,7 @@ const Money = ({ isOpen, onClose, totalAmount, selectedPackage, onPaymentComplet
       // Poll for payment confirmation
       const interval = setInterval(async () => {
         try {
-          const verifyResponse = await fetch(`${API_URL}/api/payment/verify-application-payment`, {
+          const verifyResponse = await authFetch(`${API_URL}/api/payment/verify-application-payment`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

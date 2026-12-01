@@ -1,3 +1,4 @@
+import authFetch from './authFetch';
 // src/QuickApply.js
 import React, { useState } from 'react';
 import './Money.css';
@@ -70,7 +71,7 @@ const QuickApply = () => {
     formDataFile.append(type, file);
     
     try {
-      const response = await fetch(`${API_URL}/api/upload-documents`, { 
+      const response = await authFetch(`${API_URL}/api/upload-documents`, {
         method: 'POST', 
         body: formDataFile 
       });
@@ -121,7 +122,7 @@ const QuickApply = () => {
     setError('');
 
     try {
-      const response = await fetch(`${API_URL}/api/express/apply`, {
+      const response = await authFetch(`${API_URL}/api/express/apply`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

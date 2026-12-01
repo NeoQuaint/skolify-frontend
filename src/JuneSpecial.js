@@ -1,3 +1,4 @@
+import authFetch from './authFetch';
 import { submitPayfastCheckout } from './payfastCheckout';
 // src/JuneSpecial.js
 import React, { useState } from 'react';
@@ -74,7 +75,7 @@ const JuneSpecial = () => {
     formDataFile.append(type, file);
     
     try {
-      const response = await fetch(`${API_URL}/api/upload-documents`, { 
+      const response = await authFetch(`${API_URL}/api/upload-documents`, {
         method: 'POST', 
         body: formDataFile 
       });
@@ -125,7 +126,7 @@ const JuneSpecial = () => {
     setError('');
 
     try {
-      const response = await fetch(`${API_URL}/api/express/apply`, {
+      const response = await authFetch(`${API_URL}/api/express/apply`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

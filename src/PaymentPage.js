@@ -1,3 +1,5 @@
+import { signOut } from './authFetch';
+import authFetch from './authFetch';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import './PaymentPage.css';
@@ -9,7 +11,7 @@ import { watchPaymentStatus } from './watchPaymentStatus';
 
 const trackEvent = (eventType, eventData = {}) => {
   const token = localStorage.getItem('authToken');
-  fetch(`${API_URL}/api/track-event`, {
+  authFetch(`${API_URL}/api/track-event`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -25,7 +27,7 @@ const saveAttemptSilent = (amount, pkg, checkoutId = null) => {
   const token = localStorage.getItem('authToken');
   if (!user.email) return;
   
-  fetch(`${API_URL}/api/payment/save-attempt`, {
+  authFetch(`${API_URL}/api/payment/save-attempt`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -189,7 +191,7 @@ const PaymentPage = () => {
       }
 
       try {
-        const response = await fetch(`${API_URL}/api/payment/check-r19-status`, {
+        const response = await authFetch(`${API_URL}/api/payment/check-r19-status`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -209,7 +211,7 @@ const PaymentPage = () => {
 
         if (isPending && pendingCheckoutId) {
           try {
-            const verifyResponse = await fetch(`${API_URL}/api/payment/verify-r19-payment`, {
+            const verifyResponse = await authFetch(`${API_URL}/api/payment/verify-r19-payment`, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
@@ -250,7 +252,7 @@ const PaymentPage = () => {
     check: async () => {
       const token = localStorage.getItem('authToken');
       if (!token) return false;
-      const response = await fetch(`${API_URL}/api/payment/check-r19-status`, {
+      const response = await authFetch(`${API_URL}/api/payment/check-r19-status`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = await response.json();
@@ -277,7 +279,7 @@ const PaymentPage = () => {
       const token = localStorage.getItem('authToken');
       if (!token) return;
       try {
-        const response = await fetch(`${API_URL}/api/payment/get-all-selections`, {
+        const response = await authFetch(`${API_URL}/api/payment/get-all-selections`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -362,7 +364,7 @@ const PaymentPage = () => {
       if (selectedCourseNames.length === 0) { setIsLoading(false); return; }
       setIsLoading(true);
       try {
-        const response = await fetch(`${API_URL}/api/institutions-by-courses`, {
+        const response = await authFetch(`${API_URL}/api/institutions-by-courses`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ course_names: selectedCourseNames })
@@ -493,7 +495,7 @@ const PaymentPage = () => {
       if (marks.length === 0) { showNotificationMessage('No marks found.', 'warning'); setIsCalculatingMaximise(false); return; }
       let allUnis = [];
       try {
-        const res = await fetch(`${API_URL}/api/institutions-with-courses`);
+        const res = await authFetch(`${API_URL}/api/institutions-with-courses`);
         if (res.ok) {
           const insts = await res.json();
           allUnis = insts.map(inst => {
@@ -520,7 +522,7 @@ const PaymentPage = () => {
       const suggestions = [];
       for (const uni of available.slice(0, 15)) {
         try {
-          const res = await fetch(`${API_URL}/api/eligible-courses-at-university`, {
+          const res = await authFetch(`${API_URL}/api/eligible-courses-at-university`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ university_id: uni.id, subjects: marks, limit: 50 })
           });
@@ -588,7 +590,7 @@ const PaymentPage = () => {
     const marks = getStudentMarks();
     if (marks.length === 0) { showNotificationMessage('No marks found.', 'warning'); return; }
     try {
-      const res = await fetch(`${API_URL}/api/eligible-courses-at-university`, {
+      const res = await authFetch(`${API_URL}/api/eligible-courses-at-university`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ university_id: university.id, subjects: marks, exclude_courses: [...selectedCourseNames, ...(selectedCourses[university.code] || [])] })
       });
@@ -649,7 +651,7 @@ const PaymentPage = () => {
       };
       sessionStorage.setItem('pendingApplicationSummary', JSON.stringify(applicationSummary));
       
-      const response = await fetch(`${API_URL}/api/payment/save-selection`, {
+      const response = await authFetch(`${API_URL}/api/payment/save-selection`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ 
@@ -728,7 +730,7 @@ const PaymentPage = () => {
       const controller = new AbortController();
       const fetchTimeoutId = setTimeout(() => controller.abort(), 30000);
       
-      const createResponse = await fetch(`${API_URL}/api/payment/create-r19-checkout`, {
+      const createResponse = await authFetch(`${API_URL}/api/payment/create-r19-checkout`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -779,7 +781,7 @@ const PaymentPage = () => {
 
       const interval = setInterval(async () => {
         try {
-          const verifyResponse = await fetch(`${API_URL}/api/payment/verify-r19-payment`, {
+          const verifyResponse = await authFetch(`${API_URL}/api/payment/verify-r19-payment`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -835,7 +837,7 @@ const PaymentPage = () => {
   const handleLogout = () => {
     if (r19PollingInterval) clearInterval(r19PollingInterval);
     if (r19Timeout) clearTimeout(r19Timeout);
-    localStorage.clear();
+    signOut(); localStorage.clear();
     sessionStorage.clear();
     navigate('/');
   };

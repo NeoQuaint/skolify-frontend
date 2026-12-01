@@ -1,3 +1,4 @@
+import authFetch from './authFetch';
 import React, { useState, useMemo } from 'react';
 import { FaCheck, FaSpinner, FaCalendarAlt, FaClock, FaUser, FaEnvelope, FaWhatsapp } from 'react-icons/fa';
 import API_URL from './config';
@@ -37,7 +38,7 @@ const Consultation = () => {
     setError('');
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/lockin/slots-for-date`, {
+      const res = await authFetch(`${API_URL}/api/lockin/slots-for-date`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ date: dateStr })
@@ -64,7 +65,7 @@ const Consultation = () => {
     setBooking(true);
     setError('');
     try {
-      const res = await fetch(`${API_URL}/api/lockin/book`, {
+      const res = await authFetch(`${API_URL}/api/lockin/book`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

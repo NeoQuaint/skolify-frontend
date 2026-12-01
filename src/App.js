@@ -1,3 +1,6 @@
+import authFetch from './authFetch';
+import SessionNotice from './SessionNotice';
+import { signInDestination, storeSession, prepareSignIn } from './authFetch';
 import API_URL from './config';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
@@ -17,70 +20,11 @@ import PaymentSuccess from './Pages/PaymentSuccess';
 import PaymentCancel from './Pages/PaymentCancel';
 import PaymentError from './Pages/PaymentError';
 
-// ==================== API HELPER WITH TOKEN REFRESH ====================
-const apiFetch = async (endpoint, options = {}) => {
-  let token = localStorage.getItem('authToken');
-  const refreshToken = localStorage.getItem('refreshToken');
-  
-  const makeRequest = async (retryToken, isRetry = false) => {
-    const headers = {
-      'Content-Type': 'application/json',
-      ...(retryToken && { 'Authorization': `Bearer ${retryToken}` }),
-      ...options.headers,
-    };
-    
-    const response = await fetch(`${API_URL}${endpoint}`, {
-      ...options,
-      headers,
-    });
-    
-    if (response.status === 401 && refreshToken && !isRetry) {
-      console.log('🔄 Token expired, attempting refresh...');
-      
-      try {
-        const refreshResponse = await fetch(`${API_URL}/api/auth/refresh`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refreshToken })
-        });
-        
-        const refreshData = await refreshResponse.json();
-        
-        if (refreshData.success && refreshData.token) {
-          localStorage.setItem('authToken', refreshData.token);
-          token = refreshData.token;
-          console.log('✅ Token refreshed successfully');
-          
-          return await makeRequest(token, true);
-        } else {
-          console.log('❌ Token refresh failed, redirecting to login');
-          localStorage.removeItem('authToken');
-          localStorage.removeItem('refreshToken');
-          localStorage.removeItem('user');
-          window.location.href = '/';
-          throw new Error('Session expired. Please sign in again.');
-        }
-      } catch (refreshError) {
-        console.error('❌ Token refresh error:', refreshError);
-        localStorage.removeItem('authToken');
-        localStorage.removeItem('refreshToken');
-        localStorage.removeItem('user');
-        window.location.href = '/';
-        throw new Error('Session expired. Please sign in again.');
-      }
-    }
-    
-    return response;
-  };
-  
-  return makeRequest(token);
-};
-
 // ==================== EVENT TRACKING ====================
 const trackEvent = async (eventType, eventData = {}) => {
   try {
     const token = localStorage.getItem('authToken');
-    await fetch(`${API_URL}/api/track-event`, {
+    await authFetch(`${API_URL}/api/track-event`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -154,7 +98,7 @@ function ForgotPasswordModal({ isOpen, onClose }) {
     setMessage('');
 
     try {
-      const response = await fetch(`${API_URL}/api/auth/forgot-password`, {
+      const response = await authFetch(`${API_URL}/api/auth/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email })
@@ -242,7 +186,7 @@ function ResetPasswordPage() {
 
   const verifyToken = async (resetToken) => {
     try {
-      const response = await fetch(`${API_URL}/api/auth/verify-reset-token?token=${resetToken}`);
+      const response = await authFetch(`${API_URL}/api/auth/verify-reset-token?token=${resetToken}`);
       const data = await response.json();
 
       if (response.ok && data.success) {
@@ -279,7 +223,7 @@ function ResetPasswordPage() {
     }
 
     try {
-      const response = await fetch(`${API_URL}/api/auth/reset-password`, {
+      const response = await authFetch(`${API_URL}/api/auth/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -403,11 +347,21 @@ function WelcomeScreen() {
   const GOOGLE_CLIENT_ID = '653263265768-dnbqe08an6rei7pfacpsnc96mqfinr8t.apps.googleusercontent.com';
 
   useEffect(() => {
+    let cancelled = false;
     const token = localStorage.getItem('authToken');
-    if (token) {
-      navigate('/dashboard', { replace: true });
-    }
-    setCheckingAuth(false);
+    if (!token) { setCheckingAuth(false); return; }
+    authFetch(      API_URL + '/api/auth/verify', { headers: { Authorization: 'Bearer ' + token } }
+    ).then(async response => {
+      if (cancelled) return;
+      if (response.ok) navigate(signInDestination(), { replace: true });
+      else if (response.status === 401) {
+        prepareSignIn(); setShowAuth(true); setIsSignUp(false);
+        setAuthError('Please sign in again to continue. Your saved work is kept.');
+      } else setAuthError('Unable to check your sign-in right now. Please try again.');
+    }).catch(() => {
+      if (!cancelled) setAuthError('Connection interrupted. Your session has been kept; please try again.');
+    }).finally(() => { if (!cancelled) setCheckingAuth(false); });
+    return () => { cancelled = true; };
   }, [navigate]);
 
   useEffect(() => {
@@ -481,7 +435,7 @@ function WelcomeScreen() {
         return;
       }
 
-      const res = await fetch(`${API_URL}/api/auth/google`, {
+      const res = await authFetch(`${API_URL}/api/auth/google`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ credential: response.credential })
@@ -490,12 +444,9 @@ function WelcomeScreen() {
       const data = await res.json();
 
       if (data.success) {
-        localStorage.setItem('authToken', data.token);
-        localStorage.setItem('refreshToken', data.refreshToken);
-        localStorage.setItem('user', JSON.stringify(data.user));
-        sessionStorage.clear();
+        storeSession(data);
         trackEvent('google_signin', { email: data.user.email });
-        navigate('/dashboard');
+        navigate(signInDestination());
       } else {
         // More specific error messages
         if (data.error?.toLowerCase().includes('not found')) {
@@ -554,8 +505,8 @@ function WelcomeScreen() {
     if (termsAccepted) {
       const token = localStorage.getItem('authToken');
       if (token) {
-        sessionStorage.clear();
-        navigate('/dashboard');
+
+        navigate(signInDestination());
       } else {
         setShowAuth(true);
         setIsSignUp(true);
@@ -584,7 +535,7 @@ function WelcomeScreen() {
     setAuthError('');
 
     try {
-      const response = await fetch(`${API_URL}/api/auth/signin`, {
+      const response = await authFetch(`${API_URL}/api/auth/signin`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -596,12 +547,9 @@ function WelcomeScreen() {
       const data = await response.json();
 
       if (data.success) {
-        localStorage.setItem('authToken', data.token);
-        localStorage.setItem('refreshToken', data.refreshToken);
-        localStorage.setItem('user', JSON.stringify(data.user));
-        sessionStorage.clear();
+        storeSession(data);
         trackEvent('signin', { email: formData.email });
-        navigate('/dashboard');
+        navigate(signInDestination());
       } else {
         setAuthError(data.error || 'Invalid email or password');
       }
@@ -630,7 +578,7 @@ function WelcomeScreen() {
     }
 
     try {
-      const response = await fetch(`${API_URL}/api/auth/create-account`, {
+      const response = await authFetch(`${API_URL}/api/auth/create-account`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -642,12 +590,9 @@ function WelcomeScreen() {
       const data = await response.json();
 
       if (data.success && data.newUser) {
-        localStorage.setItem('authToken', data.token);
-        localStorage.setItem('refreshToken', data.refreshToken);
-        localStorage.setItem('user', JSON.stringify(data.user));
-        sessionStorage.clear();
+        storeSession(data);
         trackEvent('signup', { email: formData.email });
-        navigate('/dashboard');
+        navigate(signInDestination());
       } else if (data.existingUser) {
         setAuthError('An account with this email already exists. Please sign in.');
         setIsSignUp(false);
@@ -1355,6 +1300,7 @@ function PrivacyPolicy() {
 function App() {
   return (
     <Router>
+      <SessionNotice />
       <Routes>
         <Route path="/" element={<WelcomeScreen />} />
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />

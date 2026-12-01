@@ -1,3 +1,4 @@
+import authFetch from './authFetch';
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import './LockIn.css';
@@ -28,7 +29,7 @@ const LockInClient = () => {
     setError('');
 
     try {
-      const res = await fetch(`${API_URL}/api/lockin/slot/${tokenToUse}`);
+      const res = await authFetch(`${API_URL}/api/lockin/slot/${tokenToUse}`);
       const data = await res.json();
 
       if (data.success) {
@@ -58,7 +59,7 @@ const LockInClient = () => {
 
     try {
       // Find slot by email (using the most recent pending slot)
-      const res = await fetch(`${API_URL}/api/lockin/find-by-email`, {
+      const res = await authFetch(`${API_URL}/api/lockin/find-by-email`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim().toLowerCase() })
@@ -89,7 +90,7 @@ const LockInClient = () => {
     setError('');
 
     try {
-      const res = await fetch(`${API_URL}/api/lockin/confirm/${slot.confirmation_token}`, {
+      const res = await authFetch(`${API_URL}/api/lockin/confirm/${slot.confirmation_token}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' }
       });

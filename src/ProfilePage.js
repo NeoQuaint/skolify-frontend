@@ -1,3 +1,5 @@
+import { signOut } from './authFetch';
+import authFetch from './authFetch';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './ProfilePage.css';
@@ -67,7 +69,7 @@ function ProfileHeader({ showProfile = true }) {
   const dropdownRef = useRef(null);
 
   const handleLogout = () => {
-    localStorage.clear();
+    signOut(); localStorage.clear();
     sessionStorage.clear();
     navigate('/');
   };
@@ -251,7 +253,7 @@ const ProfilePage = () => {
       if (isUserLoggedIn && token) {
         try {
           console.log('📡 Fetching user profile...');
-          const response = await fetch(`${API_URL}/api/user/profile`, {
+          const response = await authFetch(`${API_URL}/api/user/profile`, {
             headers: {
               'Authorization': `Bearer ${token}`
             }
@@ -301,7 +303,7 @@ const ProfilePage = () => {
         
         try {
           console.log('📡 Fetching ALL payment selections...');
-          const selectionResponse = await fetch(`${API_URL}/api/payment/get-all-selections`, {
+          const selectionResponse = await authFetch(`${API_URL}/api/payment/get-all-selections`, {
             headers: {
               'Authorization': `Bearer ${token}`
             }
@@ -320,7 +322,7 @@ const ProfilePage = () => {
         
         try {
           console.log('📡 Fetching ALL applications...');
-          const appsResponse = await fetch(`${API_URL}/api/applications/all`, {
+          const appsResponse = await authFetch(`${API_URL}/api/applications/all`, {
             headers: {
               'Authorization': `Bearer ${token}`
             }
@@ -370,7 +372,7 @@ const ProfilePage = () => {
     if (isLoggedIn) {
       const token = localStorage.getItem('authToken');
       try {
-        const response = await fetch(`${API_URL}/api/applications/update-profile`, {
+        const response = await authFetch(`${API_URL}/api/applications/update-profile`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -411,7 +413,7 @@ const ProfilePage = () => {
     try {
       const token = localStorage.getItem('authToken');
       
-      const response = await fetch(`${API_URL}/api/upload-documents`, {
+      const response = await authFetch(`${API_URL}/api/upload-documents`, {
         method: 'POST',
         headers: token ? { 'Authorization': `Bearer ${token}` } : {},
         body: formData
@@ -439,7 +441,7 @@ const ProfilePage = () => {
         setProfileData(updatedData);
         
         if (isLoggedIn && token) {
-          await fetch(`${API_URL}/api/applications/update-profile`, {
+          await authFetch(`${API_URL}/api/applications/update-profile`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
