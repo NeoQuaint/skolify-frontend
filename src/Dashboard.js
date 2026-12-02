@@ -233,14 +233,8 @@ const Dashboard = () => {
     const saved = sessionStorage.getItem('dashboard_selectedCourses');
     return saved ? JSON.parse(saved) : [];
   });
-  const [eligibleCourses, setEligibleCourses] = useState(() => {
-    const saved = sessionStorage.getItem('dashboard_eligibleCourses');
-    return saved ? JSON.parse(saved) : [];
-  });
-  const [eligibleFaculties, setEligibleFaculties] = useState(() => {
-    const saved = sessionStorage.getItem('dashboard_eligibleFaculties');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [eligibleCourses, setEligibleCourses] = useState([]);
+  const [eligibleFaculties, setEligibleFaculties] = useState([]);
   const [activeFacultyModal, setActiveFacultyModal] = useState(null);
   const [isCalculatingEligibility, setIsCalculatingEligibility] = useState(false);
   const [showMinimumPopup, setShowMinimumPopup] = useState(false);
@@ -360,17 +354,30 @@ const Dashboard = () => {
             setSelectedCourses(p.selectedCourses);
             sessionStorage.setItem('dashboard_selectedCourses', JSON.stringify(p.selectedCourses));
           }
-          if (p.eligibleCourses?.length > 0) {
-            setEligibleCourses(p.eligibleCourses);
-            sessionStorage.setItem('dashboard_eligibleCourses', JSON.stringify(p.eligibleCourses));
-          }
-          if (p.eligibleFaculties?.length > 0) {
-            setEligibleFaculties(p.eligibleFaculties);
-            sessionStorage.setItem('dashboard_eligibleFaculties', JSON.stringify(p.eligibleFaculties));
+          let refreshedEligibility = false;
+          if (!data.r19Paid && p.subjects?.length) {
+            const marks = p.subjects.filter(s => s.subject && s.subject !== 'Life Orientation' && s.mark !== '' && s.mark != null && Number.isFinite(Number(s.mark))).map(s => ({subject_name:s.subject,mark:Number(s.mark)}));
+            if (marks.length) {
+              const freshResponse = await authFetch(`${API_URL}/api/eligible-courses`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subjects:marks})});
+              if (!freshResponse.ok) throw new Error('Could not refresh saved course requirements');
+              const fresh = await freshResponse.json();
+              if (fresh.status !== 'success') throw new Error('Could not refresh saved course requirements');
+              const courses = fresh.eligible_courses || [];
+              const groups = {};
+              for (const course of courses) {
+                const name = course.faculty_name || 'General';
+                if (!groups[name]) groups[name] = {id:course.faculty_id || name,name,category:course.faculty_category || 'General',courses:[]};
+                groups[name].courses.push(course);
+              }
+              setEligibleCourses(courses);setEligibleFaculties(Object.values(groups));
+              sessionStorage.setItem('dashboard_eligibleCourses',JSON.stringify(courses));
+              sessionStorage.setItem('dashboard_eligibleFaculties',JSON.stringify(Object.values(groups)));
+              setUniversityCount(new Set(courses.map(c => c.institution_name)).size);
+              refreshedEligibility = true;
+            }
           }
           if (p.userAPS) setUserAPS(p.userAPS);
-          if (p.universityCount) setUniversityCount(p.universityCount);
-          
+
           // If already paid R19, skip straight to PaymentPage
           if (data.r19Paid) {
             localStorage.setItem('r19_paid', 'true');
@@ -386,7 +393,7 @@ const Dashboard = () => {
           }
           
           // If marks were entered, jump to step 2
-          if (p.currentStep >= 2 && p.subjects?.some(s => s.mark && !isNaN(s.mark))) {
+          if (refreshedEligibility && p.currentStep >= 2) {
             setStep(2);
           }
         }

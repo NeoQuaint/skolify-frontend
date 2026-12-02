@@ -1,3 +1,4 @@
+import { fetchQualifiedInstitutions, invalidSelections } from './courseMatches';
 import { signOut } from './authFetch';
 import authFetch from './authFetch';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
@@ -360,19 +361,15 @@ const PaymentPage = () => {
   }, [location.state]);
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetchUniversities = async () => {
       if (selectedCourseNames.length === 0) { setIsLoading(false); return; }
       setIsLoading(true);
+      setUniversities([]);
       try {
-        const response = await authFetch(`${API_URL}/api/institutions-by-courses`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ course_names: selectedCourseNames })
-        });
-        if (response.ok) {
-          const data = await response.json();
-          if (data.status === 'success') {
-            const uniList = (data.institutions || []).map(uni => {
+        const institutions = await fetchQualifiedInstitutions(selectedCourseNames, getStudentMarks(), controller.signal);
+        if (controller.signal.aborted) return;
+            const uniList = institutions.map(uni => {
               let logoInfo = universityLogos[uni.name];
               if (!logoInfo) {
                 for (const [key, value] of Object.entries(universityLogos)) {
@@ -389,13 +386,12 @@ const PaymentPage = () => {
               };
             });
             setUniversities(uniList);
-          }
-        }
-      } catch (error) { console.error('Error fetching universities:', error); }
-      finally { setIsLoading(false); }
+      } catch (error) { if (controller.signal.aborted) return; setUniversities([]); console.error('Error fetching universities:', error); showNotificationMessage('We could not verify your course requirements. Please check your marks and try again.', 'error'); }
+      finally { if (!controller.signal.aborted) setIsLoading(false); }
     };
     fetchUniversities();
-  }, [selectedCourseNames, universityLogos]);
+    return () => controller.abort();
+  }, [selectedCourseNames, universityLogos, getStudentMarks, showNotificationMessage]);
 
   const noFeeUniversities = useMemo(() => universities.filter(uni => noFeeUniversitiesList.includes(uni.name)), [universities, noFeeUniversitiesList]);
   const feeUniversities = useMemo(() => universities.filter(uni => !noFeeUniversitiesList.includes(uni.name)), [universities, noFeeUniversitiesList]);
@@ -632,6 +628,15 @@ const PaymentPage = () => {
     }
     setIsSavingSelection(true);
     try {
+      const verified = await fetchQualifiedInstitutions([...new Set(Object.values(selectedCourses).flat())], getStudentMarks());
+      const codeForInstitution = name => {
+        const direct = universityLogos[name];
+        if (direct) return direct.code;
+        const entry = Object.entries(universityLogos).find(([key]) => name.toLowerCase().includes(key.toLowerCase()) || key.toLowerCase().includes(name.toLowerCase()));
+        return entry?.[1]?.code || name.split(' ').map(word => word[0]).join('').toUpperCase().slice(0, 4);
+      };
+      const invalid = invalidSelections(selectedCourses, verified, codeForInstitution);
+      if (invalid.length) throw new Error('Some saved courses no longer meet the requirements for your marks: ' + invalid.map(c => c.code + ': ' + c.name).join(', ') + '. Please update your selections before continuing.');
       const universitiesData = Object.entries(selectedCourses).map(([code, courses]) => {
         const uni = universities.find(u => u.code === code);
         return { code, name: uni?.name || code, courses };
