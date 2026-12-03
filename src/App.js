@@ -660,7 +660,10 @@ function WelcomeScreen() {
         <div className="landing-shell">
           <div className="landing-layout">
             <section className="landing-copy" aria-labelledby="landing-title">
-              <h1 id="landing-title">Your Journey To University,<br /><span>Simplified</span></h1>
+              <div className="landing-hero">
+                <div className="landing-rating"><span className="landing-stars" aria-label="5 stars">★★★★★</span><span>Loved by students nationally <strong>4.9</strong></span></div>
+                <h1 id="landing-title">Your Journey To University,<br /><span>Simplified</span></h1>
+              </div>
 
               <div className="landing-actions">
                 <button className="landing-primary" onClick={handleGetStarted} disabled={!termsAccepted}>Get started</button>
