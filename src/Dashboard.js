@@ -1,3 +1,4 @@
+import SwipePager from './SwipePager';
 import { createPortal } from 'react-dom';
 import CourseScore from './CourseScore';
 import { displayAPS, displayAPSPoint } from './displayAPS';
@@ -693,7 +694,7 @@ const Dashboard = () => {
           )}
 
           {step === 2 && eligibleFaculties.length > 0 && (
-            <div className="wizard-step step-faculties">
+            <SwipePager className="wizard-step step-faculties" onNext={nextFacultyPage} onPrevious={prevFacultyPage}>
               <h1 className="step-heading-large">CHOOSE YOUR COURSES</h1>
               <p className="step-subtitle-large">Click a faculty to view its courses. Select between {MIN_REQUIRED_COURSES} and {MAX_TOTAL_COURSES} courses.</p>
               <div className="faculty-grid-2col">
@@ -718,7 +719,7 @@ const Dashboard = () => {
               )}
               <button className="primary-btn-full" onClick={handleContinueFromCourses}>Continue</button>
               <button className="text-btn" onClick={() => { setStep(1); setSelectedCourses([]); }}>← Back to marks</button>
-            </div>
+            </SwipePager>
           )}
 
           {step === 3 && (
