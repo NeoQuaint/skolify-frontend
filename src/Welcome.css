@@ -1,0 +1,119 @@
+/* The public welcome page has its own layout, independent of account screens. */
+.landing-page { color: #132344; background: #fafbf8; min-height: 100svh; overflow: clip; }
+.landing-header { background: #fafbf8; height: 88px; max-width: 1200px; margin: auto; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 20; }
+.landing-brand { display: flex; align-items: center; gap: 8px; color: #132344; text-decoration: none; font-size: 24px; font-weight: 750; letter-spacing: -.8px; }
+.landing-brand img { width: 63px; height: 63px; object-fit: contain; mix-blend-mode: multiply; }
+.landing-signin { font: inherit; font-size: 14px; font-weight: 600; padding: 10px 0 10px 16px; color: #132344; border: 0; background: transparent; cursor: pointer; display: flex; gap: 12px; align-items: center; }
+.landing-signin:hover { color: #275fea; }
+.landing-main { min-height: calc(100svh - 88px); display: flex; align-items: center; padding: 32px 40px 64px; }
+.landing-shell { width: 100%; max-width: 1120px; margin: auto; }
+.landing-layout { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: clamp(32px, 5vw, 76px); }
+.landing-copy { position: relative; z-index: 1; }
+.landing-eyebrow { font-size: 11px; font-weight: 750; letter-spacing: 1.7px; color: #365479; display: flex; align-items: center; gap: 9px; margin: 0 0 24px; }
+.landing-eyebrow > span { width: 7px; height: 7px; border-radius: 50%; background: #e6b947; flex-shrink: 0; }
+.landing-copy h1 { font-size: clamp(42px, 5.1vw, 68px); line-height: 1.08; letter-spacing: -3px; font-weight: 760; margin: 0; color: #132344; text-align: left; }
+.landing-copy h1 > span { color: #275fea; }
+.landing-description { max-width: 410px; margin: 26px 0 30px; font-size: 17px; line-height: 1.7; color: #59677d; }
+.landing-primary { border: 0; border-radius: 13px; padding: 17px 24px; min-width: 218px; display: inline-flex; align-items: center; justify-content: space-between; gap: 30px; background: #275fea; color: white; font: inherit; font-size: 16px; font-weight: 650; box-shadow: 0 8px 22px #275fea20; cursor: pointer; transition: background .2s, transform .2s; }
+.landing-primary:disabled { opacity: .65; cursor: not-allowed; box-shadow: none; }
+.landing-primary:hover:not(:disabled) { background: #184bd0; transform: translateY(-2px); }
+.landing-primary > span { font-size: 23px; line-height: 1; }
+.landing-consent { display: flex; align-items: flex-start; gap: 8px; max-width: 390px; margin: 16px 0 0; color: #657087; font-size: 12px; line-height: 1.65; cursor: pointer; }
+.landing-consent input { margin-top: 3px; accent-color: #275fea; width: 14px; height: 14px; flex-shrink: 0; }
+.landing-consent a { color: #344b70; text-underline-offset: 3px; }
+.landing-steps { list-style: none; padding: 24px 0 0; margin: 30px 0 0; border-top: 1px solid #dfe4e9; display: flex; gap: 18px; }
+.landing-steps li { flex: 1; font-size: 11px; font-weight: 550; color: #52617a; line-height: 1.5; }
+.landing-steps li > span { display: block; color: #9aa8ba; font-size: 10px; letter-spacing: 1px; margin-bottom: 7px; }
+.landing-preview { position: relative; padding: 18px 0; }
+.landing-preview-glow { position: absolute; inset: -80px -60px; background: radial-gradient(ellipse at 55% 50%, #dce9ff 0%, #e9effb90 40%, transparent 70%); pointer-events: none; }
+.landing-results { position: relative; background: #fff; border: 1px solid #e2e8f1; border-radius: 24px; padding: 26px; box-shadow: 0 24px 70px -24px #24477838; transform: rotate(1deg); }
+.landing-results-top { display: flex; align-items: center; justify-content: space-between; }
+.landing-preview-label { font-size: 9px; font-weight: 750; color: #7b8da7; letter-spacing: 1.7px; }
+.landing-spark { font-size: 25px; color: #deb34e; line-height: 1; }
+.landing-results h2 { margin: 12px 0 4px; color: #152a4a; font-size: 23px; font-weight: 700; letter-spacing: -.8px; line-height: 1.3; }
+.landing-example-label { font-size: 11px; color: #8390a4; margin: 0 0 22px; }
+.landing-course-card { display: flex; align-items: flex-start; gap: 13px; padding: 16px 12px; border: 1px solid #e6ebf1; border-radius: 13px; margin: 10px 0; background: #fff; }
+.landing-university-mark { width: 38px; height: 40px; display: grid; place-items: center; border-radius: 9px; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+.mark-uj { color: #b76328; background: #fff0e3; }
+.mark-uwc { color: #2a5688; background: #eaf1fb; }
+.mark-up { color: #906a15; background: #fcf5dc; }
+.landing-course-card p { font-size: 10px; color: #7c899c; margin: 0 0 3px; line-height: 1.4; }
+.landing-course-card h3 { font-size: 14px; color: #253653; font-weight: 650; line-height: 1.4; margin: 0 0 8px; }
+.landing-match { display: inline-flex; align-items: center; gap: 5px; font-size: 9px; font-weight: 550; color: #24775e; background: #edf8f2; padding: 3px 6px; border-radius: 5px; }
+.landing-preview-note { margin: 18px 0 0; color: #8995a7; font-size: 9px; line-height: 1.7; }
+.landing-preview-caption { position: relative; text-align: center; color: #7184a1; font-size: 11px; margin-top: 22px; letter-spacing: .3px; }
+.landing-preview-caption span { color: #b89747; font-size: 19px; vertical-align: middle; margin-right: 6px; }
+.landing-page .auth-modal { max-height: calc(100dvh - 40px); overflow-y: auto; }
+.landing-page button:focus-visible, .landing-page a:focus-visible, .landing-page input:focus-visible { outline: 3px solid #93b5ff; outline-offset: 4px; }
+@media (max-width: 900px) {
+  .landing-header { padding: 0 28px; }
+  .landing-main { padding: 24px 28px 40px; }
+  .landing-layout { gap: 28px; }
+  .landing-copy h1 { font-size: 43px; letter-spacing: -2px; }
+  .landing-results { padding: 20px; }
+  .landing-course-card { padding: 13px 10px; gap: 10px; }
+}
+@media (max-width: 680px) {
+  .landing-header { height: 72px; padding: 0 22px; }
+  .landing-brand img { width: 48px; height: 48px; }
+  .landing-brand { font-size: 22px; gap: 5px; }
+  .landing-main { min-height: calc(100svh - 72px); padding: 24px 24px 30px; align-items: flex-start; }
+  .landing-layout { grid-template-columns: 1fr; gap: 28px; }
+  .landing-copy h1 { font-size: clamp(38px, 10.6vw, 54px); letter-spacing: -2px; }
+  .landing-eyebrow { font-size: 9px; letter-spacing: 1.3px; margin-bottom: 16px; }
+  .landing-description { font-size: 14px; line-height: 1.6; margin: 18px 0 22px; max-width: 360px; }
+  .landing-primary { width: 100%; padding: 14px 20px; }
+  .landing-consent { font-size: 11px; margin-top: 12px; }
+  .landing-steps { margin-top: 22px; padding-top: 16px; gap: 14px; }
+  .landing-steps li { font-size: 10px; }
+  .landing-steps li > span { margin-bottom: 4px; }
+  .landing-preview { padding: 0 5px; }
+  .landing-results { padding: 18px; border-radius: 18px; transform: none; }
+  .landing-results h2 { font-size: 19px; margin-top: 8px; }
+  .landing-example-label { margin-bottom: 12px; font-size: 10px; }
+  .landing-course-card { margin-bottom: 0; padding: 13px 10px; }
+  .landing-course-card ~ .landing-course-card { display: none; }
+  .landing-preview-note { font-size: 8px; margin-top: 12px; }
+  .landing-preview-caption { display: none; }
+}
+@media (max-width: 680px) and (max-height: 740px) {
+  .landing-main { padding-top: 10px; padding-bottom: 16px; }
+  .landing-layout { gap: 18px; }
+  .landing-eyebrow { margin-bottom: 12px; }
+  .landing-copy h1 { font-size: 38px; }
+  .landing-description { margin: 12px 0 16px; font-size: 13px; }
+  .landing-steps { margin-top: 16px; padding-top: 12px; }
+  .landing-results { padding: 14px; }
+  .landing-results h2 { font-size: 17px; }
+  .landing-preview-note br { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .landing-page *, .landing-page *::before, .landing-page *::after { animation: none !important; transition: none !important; } }
+
+@media (min-width: 681px) and (max-height: 820px) {
+  .landing-header { height: 76px; }
+  .landing-main { min-height: calc(100svh - 76px); padding-top: 16px; padding-bottom: 24px; }
+  .landing-results { padding: 22px; }
+  .landing-course-card { padding-top: 12px; padding-bottom: 12px; }
+  .landing-preview-caption { margin-top: 14px; }
+}
+@media (max-width: 680px) and (max-height: 740px) {
+  .landing-copy h1 { font-size: clamp(30px, 9.8vw, 38px); }
+  .landing-results h2 { display: none; }
+  .landing-example-label { margin: 4px 0 8px; }
+  .landing-preview-note { display: none; }
+}
+@media (max-width: 680px) and (max-height: 620px) {
+  .landing-header { height: 60px; }
+  .landing-main { min-height: calc(100svh - 60px); padding: 8px 20px 14px; }
+  .landing-eyebrow { display: none; }
+  .landing-layout { gap: 14px; }
+  .landing-description { margin: 10px 0 12px; font-size: 12px; }
+  .landing-primary { padding: 11px 16px; font-size: 14px; }
+  .landing-consent { margin-top: 8px; }
+  .landing-steps { margin-top: 12px; padding-top: 10px; gap: 8px; }
+  .landing-steps li { font-size: 9px; }
+  .landing-steps li > span { display: inline; margin-right: 4px; }
+  .landing-results { padding: 12px; }
+  .landing-preview-note { display: none; }
+  .landing-course-card { margin-top: 6px; padding: 10px; }
+}

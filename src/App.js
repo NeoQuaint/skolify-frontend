@@ -5,6 +5,7 @@ import API_URL from './config';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import './App.css';
+import './Welcome.css';
 import Background from './Background';
 import Dashboard from './Dashboard';
 import PaymentPage from './PaymentPage';
@@ -649,68 +650,47 @@ function WelcomeScreen() {
   if (checkingAuth) return null;
 
   return (
-    <div className="app welcome-page">
-      <Header seamless />
-
-      <main className="app-main">
-        <div className="app-container">
-          <div className="welcome-content">
-            <section className="welcome-hero" aria-labelledby="welcome-title">
-              <div className="rating-badge">
-                <span className="stars">★★★★★</span>
-                <span className="rating-text">Loved by students nationally 4.9</span>
-              </div>
-              <h1 id="welcome-title" className="main-heading">
-                Your Journey To University, Simplified
-              </h1>
-            </section>
-
-            <div className="initial-view">
-              <button 
-                className={`get-started-btn ${termsAccepted ? 'active' : 'disabled'}`}
-                onClick={handleGetStarted}
-                disabled={!termsAccepted}
-              >
-                Get started
-              </button>
-              
-              <div className="terms-container">
-                <label className="terms-checkbox">
-                  <input 
-                    type="checkbox"
-                    checked={termsAccepted}
-                    onChange={(e) => setTermsAccepted(e.target.checked)}
-                  />
-                  <span className="terms-text">
-                    I agree to the{' '}
-                    <a 
-                      href="/terms" 
-                      className="terms-link"
-                      onClick={handleTermsClick}
-                    >
-                      Terms & Conditions
-                    </a>{' '}
-                    and{' '}
-                    <a 
-                      href="/privacy" 
-                      className="terms-link"
-                      onClick={handlePrivacyClick}
-                    >
-                      Privacy Policy
-                    </a>
-                  </span>
+    <div className="app landing-page">
+      <header className="landing-header">
+        <a className="landing-brand" href="/" aria-label="Skolify home">
+          <img src="/Skolify-Logo.jpeg" alt="" />
+          <span>Skolify</span>
+        </a>
+        <button className="landing-signin" onClick={() => { setShowAuth(true); setIsSignUp(false); }}>Sign in <span aria-hidden="true">↗</span></button>
+      </header>
+      <main className="landing-main">
+        <div className="landing-shell">
+          <div className="landing-layout">
+            <section className="landing-copy" aria-labelledby="landing-title">
+              <p className="landing-eyebrow"><span></span> YOUR NEXT CHAPTER STARTS HERE</p>
+              <h1 id="landing-title">Your marks.<br /><span>Your possibilities.</span></h1>
+              <p className="landing-description">Discover the university courses you meet the entry requirements for—all in one place.</p>
+              <div className="landing-actions">
+                <button className="landing-primary" onClick={handleGetStarted} disabled={!termsAccepted}>Find my courses <span aria-hidden="true">→</span></button>
+                <label className="landing-consent">
+                  <input type="checkbox" checked={termsAccepted} onChange={e => setTermsAccepted(e.target.checked)} />
+                  <span>I agree to the <a href="/terms" onClick={handleTermsClick}>Terms & Conditions</a> and <a href="/privacy" onClick={handlePrivacyClick}>Privacy Policy</a></span>
                 </label>
               </div>
-
-              <div className="signin-wrapper">
-                <button 
-                  className="signin-trigger"
-                  onClick={() => { setShowAuth(true); setIsSignUp(false); }}
-                >
-                  Already have an account? Sign In
-                </button>
+              <ol className="landing-steps" aria-label="How Skolify works">
+                <li><span>01</span> Enter marks</li>
+                <li><span>02</span> Explore courses</li>
+                <li><span>03</span> Choose your next step</li>
+              </ol>
+            </section>
+            <aside className="landing-preview" aria-label="Illustrative course results preview">
+              <div className="landing-preview-glow" aria-hidden="true"></div>
+              <div className="landing-results">
+                <div className="landing-results-top"><span className="landing-preview-label">COURSE MATCH PREVIEW</span><span className="landing-spark" aria-hidden="true">✦</span></div>
+                <h2>A future that fits you.</h2>
+                <p className="landing-example-label">Example results · Not your results</p>
+                <div className="landing-course-card"><div className="landing-university-mark mark-uj" aria-hidden="true">UJ</div><div><p>University of Johannesburg</p><h3>Bachelor of Commerce</h3><span className="landing-match"><span aria-hidden="true">✓</span> Meets academic requirements</span></div></div>
+                <div className="landing-course-card"><div className="landing-university-mark mark-uwc" aria-hidden="true">UWC</div><div><p>University of the Western Cape</p><h3>Bachelor of Arts</h3><span className="landing-match"><span aria-hidden="true">✓</span> Meets academic requirements</span></div></div>
+                <div className="landing-course-card"><div className="landing-university-mark mark-up" aria-hidden="true">UP</div><div><p>University of Pretoria</p><h3>Bachelor of Administration</h3><span className="landing-match"><span aria-hidden="true">✓</span> Meets academic requirements</span></div></div>
+                <p className="landing-preview-note">Your matches are based on the marks you enter.<br />Meeting entry requirements does not guarantee admission.</p>
               </div>
-            </div>
+              <div className="landing-preview-caption"><span aria-hidden="true">✧</span> More clarity. More possibilities.</div>
+            </aside>
 
             {/* AUTH MODAL */}
             {showAuth && (
@@ -930,7 +910,7 @@ function WelcomeScreen() {
         onClose={() => setShowForgotPassword(false)}
       />
 
-      <Background />
+
     </div>
   );
 }
