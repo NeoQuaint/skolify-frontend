@@ -1,0 +1,3 @@
+import React from 'react';import {render,screen} from '@testing-library/react';import CourseAdmissionNote from './CourseAdmissionNote';
+test('UCT shows the supplied NBT note without creating an input or blocking control',()=>{const {container}=render(<CourseAdmissionNote course={{nbt_required:true,admission_note:'NBT required · School-mark match; UCT selection applies.'}}/>);expect(screen.getByText(/NBT required/)).toBeTruthy();expect(container.querySelector('input,button,select')).toBeNull();});
+test('other universities do not acquire a UCT note',()=>{const {container}=render(<CourseAdmissionNote course={{name:'Other course'}}/>);expect(container.textContent).toBe('');});

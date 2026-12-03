@@ -1,3 +1,4 @@
+import CourseAdmissionNote from './CourseAdmissionNote';
 import { fetchQualifiedInstitutions, invalidSelections } from './courseMatches';
 import { signOut } from './authFetch';
 import authFetch from './authFetch';
@@ -1120,7 +1121,7 @@ const PaymentPage = () => {
                       const course = availableForSelected.find(c => c.name === courseName) || { name: courseName };
                       return (
                         <div key={`sel-${idx}`} className="course-item selected" onClick={() => handleCourseSelection(course)}>
-                          <div className="course-item-content"><FaBook className="course-item-icon" /><span className="course-item-name">{course.name}</span><div className="course-item-check"><FaCheck /></div></div>
+                          <div className="course-item-content"><FaBook className="course-item-icon" /><span className="course-item-name">{course.name}<CourseAdmissionNote course={course} /></span><div className="course-item-check"><FaCheck /></div></div>
                         </div>
                       );
                     })}
@@ -1129,7 +1130,7 @@ const PaymentPage = () => {
                       const isPrev = isCourseInPreviousOrders(selectedUniversity.code, course.name) && !unlockedUniversities.includes(selectedUniversity.code);
                       return (
                         <div key={`avail-${idx}`} className={`course-item ${(isMaxed || isPrev) ? 'disabled' : ''}`} onClick={() => { if (!isMaxed && !isPrev) handleCourseSelection(course); }}>
-                          <div className="course-item-content"><FaBook className="course-item-icon" /><span className="course-item-name">{course.name}</span><div className="course-item-check">{isPrev ? <FaUnlock /> : '+'}</div></div>
+                          <div className="course-item-content"><FaBook className="course-item-icon" /><span className="course-item-name">{course.name}<CourseAdmissionNote course={course} /></span><div className="course-item-check">{isPrev ? <FaUnlock /> : '+'}</div></div>
                           {isPrev && <div className="prev-course-note">Click unlock on university</div>}
                         </div>
                       );
@@ -1174,7 +1175,7 @@ const PaymentPage = () => {
                     const isSelected = uni && (selectedCourses[uni.code] || []).includes(course.name);
                     return (
                       <div key={idx} className={`course-item ${isSelected ? 'selected' : ''}`} onClick={() => !isSelected && handleAlternativeSelect(course)}>
-                        <div className="course-item-content"><FaBook className="course-item-icon" /><div className="course-name-wrap"><span className="course-item-name">{course.name}</span>{course.faculty_name && <div className="course-faculty-name">{course.faculty_name}</div>}</div><div className="course-item-check">{isSelected ? <FaCheck /> : '+'}</div></div>
+                        <div className="course-item-content"><FaBook className="course-item-icon" /><div className="course-name-wrap"><span className="course-item-name">{course.name}<CourseAdmissionNote course={course} /></span>{course.faculty_name && <div className="course-faculty-name">{course.faculty_name}</div>}</div><div className="course-item-check">{isSelected ? <FaCheck /> : '+'}</div></div>
                       </div>
                     );
                   })}
@@ -1222,7 +1223,7 @@ const PaymentPage = () => {
                       const sel = tempSelections[expandedUniversity.university.code]?.includes(course.name);
                       return (
                         <div key={idx} className={`course-item ${sel ? 'selected' : ''}`} onClick={() => toggleTempCourse(expandedUniversity.university.code, course)}>
-                          <div className="course-item-content"><FaBook className="course-item-icon" /><div className="course-name-wrap"><span className="course-item-name">{course.name}</span></div><div className="course-item-check">{sel ? <FaCheck /> : '+'}</div></div>
+                          <div className="course-item-content"><FaBook className="course-item-icon" /><div className="course-name-wrap"><span className="course-item-name">{course.name}<CourseAdmissionNote course={course} /></span></div><div className="course-item-check">{sel ? <FaCheck /> : '+'}</div></div>
                         </div>
                       );
                     })}

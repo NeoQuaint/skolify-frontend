@@ -1,3 +1,4 @@
+import CourseAdmissionNote from './CourseAdmissionNote';
 import { toSubjectMarks } from './studentMarks';
 import { signOut } from './authFetch';
 import authFetch from './authFetch';
@@ -76,11 +77,12 @@ function CourseDetailModal({ course, onClose }) {
             <div className="course-details-info">
               <p><strong>Faculty:</strong> {cleanFacultyName(details.faculty_name || 'N/A')}</p>
               <p><strong>Duration:</strong> {details.duration_years} years</p>
-              {details.minAPS && <p><strong>Minimum APS:</strong> {details.minAPS}</p>}
+              {details.minAPS && <p><strong>Minimum {details.score_label || 'APS'}:</strong> {details.minAPS}</p>}
             </div>
             <div className="course-details-description">
               <h4>Description</h4>
               <p>{details.description}</p>
+              <CourseAdmissionNote course={details} />
             </div>
             {details.additional_info && details.additional_info.length > 0 && (
               <div className="course-details-additional">
@@ -141,7 +143,8 @@ function CourseSelectionModal({ faculty, onClose, selectedCourses, onToggleCours
                 >
                   <div className="course-modal-content">
                     <div className="course-modal-name">{course.name}</div>
-                    {course.minAPS && <div className="course-modal-aps">Min APS: {course.minAPS}</div>}
+                    <CourseAdmissionNote course={course} />
+                    {course.minAPS && <div className="course-modal-aps">Min {course.score_label || 'APS'}: {course.minAPS}{course.score_max ? ` / ${course.score_max}` : ''}</div>}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <button
