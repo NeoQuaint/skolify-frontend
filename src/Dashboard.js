@@ -1,3 +1,4 @@
+import { toSubjectMarks } from './studentMarks';
 import { signOut } from './authFetch';
 import authFetch from './authFetch';
 import React, { useState, useEffect, useCallback } from 'react';
@@ -356,7 +357,7 @@ const Dashboard = () => {
           }
           let refreshedEligibility = false;
           if (!data.r19Paid && p.subjects?.length) {
-            const marks = p.subjects.filter(s => s.subject && s.subject !== 'Life Orientation' && s.mark !== '' && s.mark != null && Number.isFinite(Number(s.mark))).map(s => ({subject_name:s.subject,mark:Number(s.mark)}));
+            const marks = toSubjectMarks(p.subjects);
             if (marks.length) {
               const freshResponse = await authFetch(`${API_URL}/api/eligible-courses`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subjects:marks})});
               if (!freshResponse.ok) throw new Error('Could not refresh saved course requirements');
@@ -381,10 +382,7 @@ const Dashboard = () => {
           // If already paid R19, skip straight to PaymentPage
           if (data.r19Paid) {
             localStorage.setItem('r19_paid', 'true');
-            const studentMarks = (p.subjects || [])
-              .filter(s => s.subject !== 'Life Orientation')
-              .filter(s => s.mark && !isNaN(s.mark))
-              .map(s => ({ subject_name: s.subject, mark: parseInt(s.mark) }));
+            const studentMarks = toSubjectMarks(p.subjects);
             
             localStorage.setItem('selectedCourses', JSON.stringify(p.selectedCourses || []));
             localStorage.setItem('student_marks', JSON.stringify(studentMarks));
@@ -402,10 +400,7 @@ const Dashboard = () => {
         if (!data.hasProgress && localStorage.getItem('r19_paid') === 'true') {
           const savedSubjects = JSON.parse(sessionStorage.getItem('dashboard_subjects') || '[]');
           const savedSelectedCourses = JSON.parse(localStorage.getItem('selectedCourses') || '[]');
-          const studentMarks = savedSubjects
-            .filter(s => s.subject !== 'Life Orientation')
-            .filter(s => s.mark && !isNaN(s.mark))
-            .map(s => ({ subject_name: s.subject, mark: parseInt(s.mark) }));
+          const studentMarks = toSubjectMarks(savedSubjects);
           
           localStorage.setItem('student_marks', JSON.stringify(studentMarks));
           navigate('/payment', { state: { selectedCourses: savedSelectedCourses, studentMarks }, replace: true });
@@ -473,10 +468,7 @@ const Dashboard = () => {
   const calculateEligibleCourses = async () => {
     setIsCalculatingEligibility(true);
     try {
-      const subjectsData = subjects
-        .filter(subject => subject.subject !== 'Life Orientation')
-        .filter(subject => subject.mark && subject.mark !== '' && !isNaN(subject.mark))
-        .map(subject => ({ subject_name: subject.subject, mark: parseInt(subject.mark) }));
+      const subjectsData = toSubjectMarks(subjects);
       if (subjectsData.length === 0) throw new Error('Please enter at least one subject mark');
       if (!backendData.isConnected) throw new Error('Backend server is not connected');
       const response = await authFetch(`${API_URL}/api/eligible-courses`, {
@@ -527,7 +519,7 @@ const Dashboard = () => {
   };
 
   const findMatches = async () => {
-    const hasMarks = subjects.filter(s => s.subject !== 'Life Orientation').some(s => s.mark && s.mark !== '' && !isNaN(s.mark));
+    const hasMarks = subjects.filter(s => s.subject).some(s => s.mark && s.mark !== '' && !isNaN(s.mark));
     if (!hasMarks) { alert('Please enter at least one mark to find matches'); return; }
     if (!backendData.isConnected) { alert('Backend not connected.'); return; }
     trackEvent('marks_entered', { subjects: subjects.filter(s => s.subject && s.mark).map(s => ({ subject: s.subject, mark: s.mark })), totalAPS: userAPS });
@@ -580,10 +572,7 @@ const Dashboard = () => {
 
   const handleSeeResults = async () => {
     setShowCongratulations(false);
-    const studentMarks = subjects
-      .filter(subject => subject.subject !== 'Life Orientation')
-      .filter(subject => subject.mark && subject.mark !== '' && !isNaN(subject.mark))
-      .map(subject => ({ subject_name: subject.subject, mark: parseInt(subject.mark) }));
+    const studentMarks = toSubjectMarks(subjects);
     sessionStorage.setItem('dashboard_subjects', JSON.stringify(subjects));
     sessionStorage.setItem('student_marks', JSON.stringify(studentMarks));
     localStorage.setItem('selectedCourses', JSON.stringify(selectedCourses));
