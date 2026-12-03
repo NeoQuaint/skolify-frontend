@@ -1,3 +1,5 @@
+import CourseScore from './CourseScore';
+import { displayAPS, displayAPSPoint } from './displayAPS';
 import CourseAdmissionNote from './CourseAdmissionNote';
 import { toSubjectMarks } from './studentMarks';
 import { signOut } from './authFetch';
@@ -77,7 +79,7 @@ function CourseDetailModal({ course, onClose }) {
             <div className="course-details-info">
               <p><strong>Faculty:</strong> {cleanFacultyName(details.faculty_name || 'N/A')}</p>
               <p><strong>Duration:</strong> {details.duration_years} years</p>
-              {details.minAPS && <p><strong>Minimum {details.score_label || 'APS'}:</strong> {details.minAPS}</p>}
+              <CourseScore course={details} />
             </div>
             <div className="course-details-description">
               <h4>Description</h4>
@@ -144,7 +146,7 @@ function CourseSelectionModal({ faculty, onClose, selectedCourses, onToggleCours
                   <div className="course-modal-content">
                     <div className="course-modal-name">{course.name}</div>
                     <CourseAdmissionNote course={course} />
-                    {course.minAPS && <div className="course-modal-aps">Min {course.score_label || 'APS'}: {course.minAPS}{course.score_max ? ` / ${course.score_max}` : ''}</div>}
+                    <CourseScore course={course} />
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <button
@@ -283,17 +285,7 @@ const Dashboard = () => {
     'Art, Design and Architecture', 'Faculty of Theology'
   ];
 
-  const calculateAPS = useCallback((mark) => {
-    if (!mark || mark === '') return 0;
-    const numMark = parseInt(mark);
-    if (numMark >= 80) return 7;
-    if (numMark >= 70) return 6;
-    if (numMark >= 60) return 5;
-    if (numMark >= 50) return 4;
-    if (numMark >= 40) return 3;
-    if (numMark >= 30) return 2;
-    return 1;
-  }, []);
+  const calculateAPS = useCallback(displayAPSPoint, []);
 
   const calculateIndividualAPS = (mark) => {
     if (!mark || mark === '' || isNaN(mark)) return '0';
@@ -423,12 +415,7 @@ const Dashboard = () => {
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [facultyPage]);
 
   useEffect(() => {
-    let totalAPS = 0;
-    subjects.forEach(subject => {
-      if (subject.subject !== 'Life Orientation' && subject.mark && !isNaN(subject.mark) && subject.mark >= 0 && subject.mark <= 100) {
-        totalAPS += calculateAPS(parseInt(subject.mark));
-      }
-    });
+    const totalAPS = displayAPS(subjects);
     setUserAPS(totalAPS);
     saveState('userAPS', totalAPS);
   }, [subjects, calculateAPS, saveState]);
