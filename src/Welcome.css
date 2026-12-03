@@ -51,6 +51,9 @@
 @media (max-height: 650px) { .landing-actions { margin-top: 64px; } }
 @media (prefers-reduced-motion: reduce) { .landing-flow { display: none; } }
 
-/* Lower the action group without shifting the headline or changing layout height. */
-.landing-actions { transform: translateY(clamp(32px, 8svh, 72px)); }
-@media (max-height: 650px) { .landing-actions { transform: translateY(24px); } }
+/* Anchor the actions near the bottom, with room for consent and sign in. */
+.landing-main { display: block; padding: 24px 24px max(28px, env(safe-area-inset-bottom)); }
+.landing-copy { min-height: calc(100svh - 140px); display: grid; grid-template-rows: 1fr auto; gap: 32px; }
+.landing-copy h1 { align-self: center; }
+.landing-actions { margin: 0 auto; transform: none; }
+@media (max-width: 680px) { .landing-copy { min-height: calc(100svh - 128px); } }
