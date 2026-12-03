@@ -991,11 +991,10 @@ function TermsAndConditions() {
                 <li><strong>Refund Policy for R19:</strong> The R19 Results Unlock fee is generally non-refundable. By paying R19, you acknowledge that the service provides immediate access to digital content (your qualifying universities and courses). Dissatisfaction with the results does not qualify for a refund. A refund may only be considered if a technical error on Skolify's part prevents you from accessing the results after payment. Refund requests must be submitted to skolifyteam@gmail.com within 48 hours of payment.</li>
               </ul>
 
-              <h3>6.2 Application Service Fees (Per University / Term Sale)</h3>
+              <h3>6.2 Application Service Fees (Per University)</h3>
               <p>Skolify charges a service fee for guiding and processing your university applications. The fee structure is as follows:</p>
               <ul>
                 <li><strong>Per University:</strong> R59 per university application</li>
-                <li><strong>3rd Term Sale:</strong> R249 for up to 4 universities</li>
               </ul>
               <p>These fees cover Skolify's application guidance and processing services only. They do NOT include the application fees charged by the universities themselves.</p>
               
@@ -1003,7 +1002,7 @@ function TermsAndConditions() {
               <ul>
                 <li>If you request a refund <strong>before</strong> Skolify has begun processing your applications, you are entitled to a full refund of the service fee.</li>
                 <li>If Skolify has <strong>already begun processing</strong> your applications (applications submitted to universities on your behalf), we will deduct the per-university fee (R59 per university already applied to) from your refund. You will be refunded the remaining balance for universities not yet processed.</li>
-                <li><strong>Example:</strong> If you paid R249 for the Term Sale (4 universities) and we have already applied to 2 universities, your refund would be R249 - (2 × R59) = R131.</li>
+                <li><strong>Example:</strong> If you paid R236 for 4 universities and we have already applied to 2 universities, your refund would be R236 - (2 × R59) = R118.</li>
                 <li>Once an application has been fully processed and submitted to a university, that portion of the service fee is non-refundable as the service has been rendered.</li>
                 <li>Refund requests must be submitted in writing to skolifyteam@gmail.com within 14 days of payment.</li>
                 <li>Processing of refunds may take 7-14 business days.</li>

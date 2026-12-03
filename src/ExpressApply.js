@@ -7,7 +7,7 @@ import './ExpressApply.css';
 import { 
   FaUser, FaEnvelope, FaPhone, FaIdCard, FaGraduationCap, 
   FaUpload, FaCheck, FaSpinner, FaHome, FaUserTie, FaPhoneAlt, FaWhatsapp,
-  FaSchool, FaMapMarkerAlt, FaCity, FaBuilding, FaCalendarAlt, FaTag
+  FaSchool, FaMapMarkerAlt, FaCity, FaBuilding, FaCalendarAlt
 } from 'react-icons/fa';
 import API_URL from './config';
 
@@ -18,15 +18,12 @@ const ExpressApply = () => {
   const [fieldErrors, setFieldErrors] = useState({ id: '', results: '' });
   const [isUploading, setIsUploading] = useState(false);
   const [universityCount, setUniversityCount] = useState(3);
-  const [isTermSale, setIsTermSale] = useState(false);
   const [isUpgrading, setIsUpgrading] = useState(false);
   const [needsHelp, setNeedsHelp] = useState(false);
   
   const PRICE_PER_UNI = 59;
-  const TERM_SALE_PRICE = 249;
-  const TERM_SALE_COUNT = 4;
   
-  const totalPrice = isTermSale ? TERM_SALE_PRICE : universityCount * PRICE_PER_UNI;
+  const totalPrice = universityCount * PRICE_PER_UNI;
   
   const [formData, setFormData] = useState({
     firstName: '',
@@ -67,12 +64,6 @@ const ExpressApply = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleTermSaleToggle = () => {
-    setIsTermSale(!isTermSale);
-    if (!isTermSale) {
-      setUniversityCount(TERM_SALE_COUNT);
-    }
-  };
 
   const handleFileUpload = async (type, e) => {
     const file = e.target.files[0];
@@ -142,9 +133,9 @@ const ExpressApply = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
-          selectedPackage: isTermSale ? 'term_sale' : `${universityCount} Universities`,
-          isTermSale,
-          universityCount: isTermSale ? TERM_SALE_COUNT : universityCount,
+          selectedPackage: `${universityCount} Universities`,
+          isTermSale: false,
+          universityCount: universityCount,
           totalPrice,
           isUpgrading,
           needsHelp,
@@ -440,7 +431,7 @@ const ExpressApply = () => {
             </div>
           </div>
 
-          {/* Section 6: University Count Stepper + 3rd Term Sale */}
+          {/* Section 6: University Count Stepper */}
           <div className="money-section-card">
             <div className="section-title">
               <span className="section-number">6</span>
@@ -453,19 +444,17 @@ const ExpressApply = () => {
                 type="button" 
                 className="express-stepper-btn"
                 onClick={() => setUniversityCount(Math.max(1, universityCount - 1))}
-                disabled={isTermSale}
               >
                 −
               </button>
               <div className="express-stepper-value">
-                <span className="express-stepper-number">{isTermSale ? TERM_SALE_COUNT : universityCount}</span>
+                <span className="express-stepper-number">{universityCount}</span>
                 <span className="express-stepper-label">Universities</span>
               </div>
               <button 
                 type="button" 
                 className="express-stepper-btn"
                 onClick={() => setUniversityCount(Math.min(10, universityCount + 1))}
-                disabled={isTermSale}
               >
                 +
               </button>
@@ -477,22 +466,7 @@ const ExpressApply = () => {
 
             <p className="express-fee-notice">N.B Skolify does not cover application fees</p>
 
-            {/* 3rd Term Sale Toggle */}
-            <div 
-              className={`express-term-toggle ${isTermSale ? 'active' : ''}`}
-              onClick={handleTermSaleToggle}
-            >
-              <div className="express-term-toggle-content">
-                <FaTag className="express-term-toggle-icon" />
-                <div className="express-term-toggle-text">
-                  <span className="express-term-toggle-label">3rd Term Sale</span>
-                  <span className="express-term-toggle-desc">4 universities + free NSFAS — R{TERM_SALE_PRICE}</span>
-                </div>
-              </div>
-              <div className={`express-term-toggle-indicator ${isTermSale ? 'on' : ''}`}>
-                <FaCheck />
-              </div>
-            </div>
+
           </div>
 
           {/* Section 7: Documents */}
