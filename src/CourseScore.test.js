@@ -1,3 +1,23 @@
-import React from 'react';import {render,screen} from '@testing-library/react';import CourseScore from './CourseScore';
-test.each(['Nelson Mandela University','University of Cape Town','University of the Free State','Tshwane University of Technology'])('keeps APS presentation consistent for %s',institution_name=>{const {container}=render(<CourseScore course={{institution_name,displayAPS:30,studentAPS:390,minAPS:380,score_label:'Applicant Score'}}/>);expect(screen.getByText('Your APS: 30 / 42')).toBeTruthy();expect(container.textContent).not.toMatch(/390|380|Applicant/);});
-test('never fabricates an APS cutoff from a percentage threshold',()=>{const {container}=render(<CourseScore course={{minAPS:380,score_label:'Applicant Score'}}/>);expect(container.textContent).toBe('');});
+import React from 'react';
+import {render, screen} from '@testing-library/react';
+import CourseScore from './CourseScore';
+test('shows the course cutoff rather than either student score',()=>{
+ const {container}=render(<CourseScore course={{minAPS:24,displayAPS:29,studentAPS:31}}/>);
+ expect(screen.getByText('APS required: 24')).toBeTruthy();
+ expect(container.textContent).not.toMatch(/Your|29|31|42/);
+});
+test('keeps nonstandard course requirements in their actual scoring system',()=>{
+ render(<CourseScore course={{minAPS:380,displayAPS:29,studentAPS:390,score_label:'Applicant Score'}}/>);
+ expect(screen.getByText('Applicant Score required: 380')).toBeTruthy();
+});
+test('supports database numeric strings and the alternate field',()=>{
+ render(<CourseScore course={{min_aps:'28'}}/>);
+ expect(screen.getByText('APS required: 28')).toBeTruthy();
+});
+test('preserves a zero requirement',()=>{
+ render(<CourseScore course={{minAPS:0}}/>);
+ expect(screen.getByText('APS required: 0')).toBeTruthy();
+});
+test.each([{}, {displayAPS:29}, {minAPS:null}, {minAPS:''}, {minAPS:'unknown'}, {minAPS:-1}])('does not substitute a personal score for missing requirements: %j',course=>{
+ const {container}=render(<CourseScore course={course}/>);expect(container.textContent).toBe('');
+});
