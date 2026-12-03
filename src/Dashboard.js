@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import CourseScore from './CourseScore';
 import { displayAPS, displayAPSPoint } from './displayAPS';
 import CourseAdmissionNote from './CourseAdmissionNote';
@@ -62,8 +63,8 @@ function CourseDetailModal({ course, onClose }) {
 
   if (!course) return null;
 
-  return (
-    <div className="courses-modal-overlay" onClick={onClose}>
+  return createPortal(
+    <div className="courses-modal-overlay dashboard-course-overlay" onClick={onClose}>
       <div className="courses-modal-container details-modal" onClick={(e) => e.stopPropagation()}>
         <div className="courses-modal-header">
           <h3 className="courses-modal-title">{course.name}</h3>
@@ -103,7 +104,7 @@ function CourseDetailModal({ course, onClose }) {
         )}
       </div>
     </div>
-  );
+  , document.body);
 }
 
 function CourseSelectionModal({ faculty, onClose, selectedCourses, onToggleCourse }) {
@@ -123,9 +124,9 @@ function CourseSelectionModal({ faculty, onClose, selectedCourses, onToggleCours
     return 0;
   });
 
-  return (
+  return createPortal(
     <>
-      <div className="courses-modal-overlay" onClick={onClose}>
+      <div className="courses-modal-overlay dashboard-course-overlay" onClick={onClose}>
         <div className="courses-modal-container" onClick={(e) => e.stopPropagation()}>
           <div className="courses-modal-header">
             <h3 className="courses-modal-title">{cleanFacultyName(faculty.name)}</h3>
@@ -172,12 +173,12 @@ function CourseSelectionModal({ faculty, onClose, selectedCourses, onToggleCours
       </div>
       {detailCourse && <CourseDetailModal course={detailCourse} onClose={() => setDetailCourse(null)} />}
     </>
-  );
+  , document.body);
 }
 
 function MinimumCoursesPopup({ onClose, selectedCount, requiredCount }) {
-  return (
-    <div className="courses-modal-overlay" onClick={onClose}>
+  return createPortal(
+    <div className="courses-modal-overlay dashboard-course-overlay" onClick={onClose}>
       <div className="courses-modal-container minimum-popup" onClick={(e) => e.stopPropagation()}>
         <div className="courses-modal-header">
           <h3 className="courses-modal-title">Minimum Courses Required</h3>
@@ -193,7 +194,7 @@ function MinimumCoursesPopup({ onClose, selectedCount, requiredCount }) {
         </div>
       </div>
     </div>
-  );
+  , document.body);
 }
 
 function CongratulationsModal({ isOpen, onClose, universityCount, onSeeResults }) {

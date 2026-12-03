@@ -1288,3 +1288,17 @@ body {
   60% { transform: translateX(0); }
   100% { transform: translateX(0); }
 }
+/* Keep dashboard dialogs independent of payment-page modal rules. */
+.dashboard-course-overlay.courses-modal-overlay { position: fixed; inset: 0; z-index: 10000; padding: 24px; align-items: center; }
+.dashboard-course-overlay .courses-modal-container { width: 100%; max-width: 520px; max-height: calc(100dvh - 48px); border: 0; }
+.dashboard-course-overlay .courses-modal-header { position: relative; top: auto; background: #1a1a1a; color: #fff; border: 0; border-radius: 0; }
+.dashboard-course-overlay .courses-modal-title { color: #fff; margin: 0; text-align: left; line-height: 1.4; }
+.dashboard-course-overlay .courses-modal-close { color: #fff; background: transparent; flex-shrink: 0; }
+.dashboard-course-overlay .courses-modal-close:hover { color: #fff; background: #ffffff20; }
+.dashboard-course-overlay .courses-modal-list { min-height: 0; overscroll-behavior: contain; }
+@media (max-width: 600px) {
+ .dashboard-course-overlay.courses-modal-overlay { padding: 0; }
+ .dashboard-course-overlay .courses-modal-container { width: 100%; max-width: none; height: 100dvh; max-height: 100dvh; border-radius: 0; box-shadow: none; }
+ .dashboard-course-overlay .courses-modal-header { padding: max(16px, env(safe-area-inset-top)) 20px 16px; }
+ .dashboard-course-overlay .courses-modal-footer { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+}
