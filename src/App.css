@@ -1525,7 +1525,14 @@ h1.main-heading,
   padding: 90px 20px 20px;
 }
 .welcome-page .app-container { padding: 0; }
-.welcome-page .welcome-content { gap: clamp(12px, 2.5svh, 24px); }
+.welcome-page .welcome-content { gap: clamp(32px, 8svh, 72px); }
+.welcome-page .welcome-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(16px, 3svh, 28px);
+  width: 100%;
+}
 .welcome-page .rating-badge { margin: 0; padding: 10px 20px; }
 .welcome-page .divider-line { margin: 0 auto !important; flex-shrink: 0; }
 .welcome-page .main-heading {
@@ -1538,7 +1545,8 @@ h1.main-heading,
 .welcome-page .auth-modal { max-height: calc(100dvh - 40px); overflow-y: auto; }
 @media (max-height: 500px) {
   .welcome-page .app-main { padding: 78px 20px 8px; }
-  .welcome-page .welcome-content { gap: 6px; }
+  .welcome-page .welcome-content { gap: 20px; }
+  .welcome-page .welcome-hero { gap: 12px; }
   .welcome-page .rating-badge { flex-direction: row; gap: 8px; padding: 4px 12px; }
   .welcome-page .rating-text { font-size: 12px; }
   .welcome-page .stars { font-size: 15px; }

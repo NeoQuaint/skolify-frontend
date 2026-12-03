@@ -655,18 +655,15 @@ function WelcomeScreen() {
       <main className="app-main">
         <div className="app-container">
           <div className="welcome-content">
-            <div className="rating-badge">
-              <span className="stars">★★★★★</span>
-              <span className="rating-text">Loved by students nationally 4.9</span>
-            </div>
-
-            <div className="divider-line"></div>
-
-            <h1 className="main-heading">
-              Your Journey To University, Simplified
-            </h1>
-
-            <div className="divider-line"></div>
+            <section className="welcome-hero" aria-labelledby="welcome-title">
+              <div className="rating-badge">
+                <span className="stars">★★★★★</span>
+                <span className="rating-text">Loved by students nationally 4.9</span>
+              </div>
+              <h1 id="welcome-title" className="main-heading">
+                Your Journey To University, Simplified
+              </h1>
+            </section>
 
             <div className="initial-view">
               <button 
