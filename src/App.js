@@ -46,7 +46,7 @@ function ProtectedRoute({ children }) {
   return children;
 }
 
-function Header({ showProfile = true }) {
+function Header({ showProfile = true, seamless = false }) {
   const navigate = useNavigate();
 
   return (
@@ -57,8 +57,8 @@ function Header({ showProfile = true }) {
       left: 0,
       right: 0,
       zIndex: 1000,
-      background: 'white',
-      boxShadow: '0 2px 10px rgba(0,0,0,0.08)',
+      background: seamless ? 'transparent' : 'white',
+      boxShadow: seamless ? 'none' : '0 2px 10px rgba(0,0,0,0.08)',
       height: '70px',
       display: 'flex',
       alignItems: 'center'
@@ -649,8 +649,8 @@ function WelcomeScreen() {
   if (checkingAuth) return null;
 
   return (
-    <div className="app">
-      <Header />
+    <div className="app welcome-page">
+      <Header seamless />
 
       <main className="app-main">
         <div className="app-container">
@@ -713,10 +713,6 @@ function WelcomeScreen() {
                   Already have an account? Sign In
                 </button>
               </div>
-
-              <p className="app-footer">
-                Start exploring universities and courses immediately
-              </p>
             </div>
 
             {/* AUTH MODAL */}

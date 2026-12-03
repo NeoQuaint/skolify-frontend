@@ -1518,3 +1518,32 @@ h1.main-heading,
   color: #94a3b8;
   font-weight: 500;
 }
+/* Welcome screen: keep the existing branding geometry and fit the viewport. */
+.welcome-page { min-height: 100svh; }
+.welcome-page .app-main {
+  min-height: 100svh;
+  padding: 90px 20px 20px;
+}
+.welcome-page .app-container { padding: 0; }
+.welcome-page .welcome-content { gap: clamp(12px, 2.5svh, 24px); }
+.welcome-page .rating-badge { margin: 0; padding: 10px 20px; }
+.welcome-page .divider-line { margin: 0 auto !important; flex-shrink: 0; }
+.welcome-page .main-heading {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  font-size: clamp(26px, 4.2vw, 42px);
+}
+.welcome-page .get-started-btn { margin-top: 0; }
+.welcome-page .terms-checkbox input { flex-shrink: 0; }
+.welcome-page .auth-modal { max-height: calc(100dvh - 40px); overflow-y: auto; }
+@media (max-height: 500px) {
+  .welcome-page .app-main { padding: 78px 20px 8px; }
+  .welcome-page .welcome-content { gap: 6px; }
+  .welcome-page .rating-badge { flex-direction: row; gap: 8px; padding: 4px 12px; }
+  .welcome-page .rating-text { font-size: 12px; }
+  .welcome-page .stars { font-size: 15px; }
+  .welcome-page .main-heading { font-size: 24px; }
+  .welcome-page .get-started-btn { padding: 10px 28px; }
+  .welcome-page .terms-container { margin: 8px 0 4px; }
+  .welcome-page .signin-wrapper { margin: 4px 0; }
+}
