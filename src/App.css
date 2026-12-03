@@ -1522,15 +1522,18 @@ h1.main-heading,
 .welcome-page { min-height: 100svh; }
 .welcome-page .app-main {
   min-height: 100svh;
-  padding: 90px 20px 20px;
+  height: 100svh;
+  padding: 100px 20px 32px;
 }
-.welcome-page .app-container { padding: 0; }
-.welcome-page .welcome-content { gap: clamp(32px, 8svh, 72px); }
+.welcome-page .app-container { padding: 0; flex: 1; min-height: 0; }
+.welcome-page .welcome-content { flex: 1; min-height: 0; gap: clamp(24px, 5svh, 48px); }
 .welcome-page .welcome-hero {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto 1fr;
   align-items: center;
-  gap: clamp(16px, 3svh, 28px);
+  justify-items: center;
+  flex: 1;
+  gap: 20px;
   width: 100%;
 }
 .welcome-page .rating-badge { margin: 0; padding: 10px 20px; }
@@ -1540,6 +1543,7 @@ h1.main-heading,
   margin-bottom: 0 !important;
   font-size: clamp(26px, 4.2vw, 42px);
 }
+.welcome-page .initial-view { flex-shrink: 0; }
 .welcome-page .get-started-btn { margin-top: 0; }
 .welcome-page .terms-checkbox input { flex-shrink: 0; }
 .welcome-page .auth-modal { max-height: calc(100dvh - 40px); overflow-y: auto; }
