@@ -660,14 +660,14 @@ function WelcomeScreen() {
         <div className="landing-shell">
           <div className="landing-layout">
             <section className="landing-copy" aria-labelledby="landing-title">
-              <h1 id="landing-title">Your next chapter<br /><span>starts here.</span></h1>
-              <p className="landing-description">Find where your marks can take you.</p>
+              <h1 id="landing-title">Your Journey To University,<br /><span>Simplified</span></h1>
+
               <div className="landing-actions">
+                <button className="landing-primary" onClick={handleGetStarted} disabled={!termsAccepted}>Get started</button>
                 <label className="landing-consent">
                   <input type="checkbox" checked={termsAccepted} onChange={e => setTermsAccepted(e.target.checked)} />
                   <span>I agree to the <a href="/terms" onClick={handleTermsClick}>Terms & Conditions</a><br /> and <a href="/privacy" onClick={handlePrivacyClick}>Privacy Policy</a></span>
                 </label>
-                <button className="landing-primary" onClick={handleGetStarted} disabled={!termsAccepted}>Get started <span aria-hidden="true">→</span></button>
                 <p className="landing-account">Already have an account? <button className="landing-signin" onClick={() => { setShowAuth(true); setIsSignUp(false); }}>Sign in</button></p>
               </div>
             </section>
@@ -890,6 +890,8 @@ function WelcomeScreen() {
         onClose={() => setShowForgotPassword(false)}
       />
 
+
+      <div className="landing-flow" aria-hidden="true"><Background /></div>
 
     </div>
   );
