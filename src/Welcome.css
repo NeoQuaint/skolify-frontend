@@ -66,6 +66,6 @@
 @media (max-width: 680px) { .landing-rating { max-width: 270px; font-size: 11px; margin-bottom: 24px; gap: 5px 10px; } }
 
 /* Restore the outlined rating badge and lift it above the headline. */
-.landing-rating { width: fit-content; max-width: 100%; padding: 9px 16px; border: 1px solid #dedede; border-radius: 999px; background: #fff; transform: translateY(-18px); }
+.landing-rating { width: fit-content; max-width: 100%; padding: 9px 16px; border: 1px solid #dedede; border-radius: 999px; background: #fff; transform: translateY(-64px); }
 .landing-stars { color: #d99b16; }
 @media (max-width: 680px) { .landing-rating { max-width: 290px; padding: 8px 12px; } }
