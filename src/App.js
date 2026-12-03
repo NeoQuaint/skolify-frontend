@@ -1,3 +1,4 @@
+import InstallPrompt from './InstallPrompt';
 import authFetch from './authFetch';
 import SessionNotice from './SessionNotice';
 import { signInDestination, storeSession, prepareSignIn } from './authFetch';
@@ -1258,6 +1259,7 @@ function App() {
   return (
     <Router>
       <SessionNotice />
+      <InstallPrompt />
       <Routes>
         <Route path="/" element={<WelcomeScreen />} />
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />

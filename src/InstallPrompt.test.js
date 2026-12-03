@@ -1,0 +1,13 @@
+import React from 'react';
+import {render,screen,fireEvent,act} from '@testing-library/react';
+let mockPath = '/';
+jest.mock('react-router-dom', () => ({ useLocation: () => ({pathname: mockPath}) }), {virtual:true});
+import InstallPrompt from './InstallPrompt';
+beforeEach(()=>{jest.useFakeTimers();sessionStorage.clear();window.matchMedia=jest.fn(()=>({matches:false,addEventListener:jest.fn(),removeEventListener:jest.fn()}));Object.defineProperty(navigator,'userAgent',{configurable:true,value:'Android Chrome'});window.dispatchEvent(new Event('appinstalled'));});
+afterEach(()=>{jest.useRealTimers();});
+const mount=(path='/')=>{mockPath=path;render(<InstallPrompt/>);act(()=>jest.advanceTimersByTime(2100));};
+test('calls native installer only after an explicit tap and hides on acceptance',async()=>{const event=new Event('beforeinstallprompt',{cancelable:true});event.prompt=jest.fn().mockResolvedValue();event.userChoice=Promise.resolve({outcome:'accepted'});window.dispatchEvent(event);mount();expect(event.prompt).not.toHaveBeenCalled();await act(async()=>fireEvent.click(screen.getByText('Install Skolify')));expect(event.prompt).toHaveBeenCalledTimes(1);expect(screen.queryByLabelText('Install Skolify')).toBeNull();});
+test('provides iPhone instructions when native installation is unavailable',()=>{Object.defineProperty(navigator,'userAgent',{configurable:true,value:'iPhone Safari'});mount();fireEvent.click(screen.getByText('Install Skolify'));expect(screen.getByRole('status').textContent).toMatch(/Share, then Add to Home Screen/);});
+test('dismissal lasts for the browser session',()=>{mount();fireEvent.click(screen.getByText('Not now'));expect(screen.queryByLabelText('Install Skolify')).toBeNull();expect(sessionStorage.getItem('skolify-install-dismissed')).toBe('true');});
+test('never prompts inside the installed app',()=>{window.matchMedia=jest.fn(()=>({matches:true,addEventListener:jest.fn(),removeEventListener:jest.fn()}));mount();expect(screen.queryByLabelText('Install Skolify')).toBeNull();});
+test('does not interrupt checkout',()=>{mount('/payment');expect(screen.queryByLabelText('Install Skolify')).toBeNull();});

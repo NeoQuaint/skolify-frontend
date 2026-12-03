@@ -1,0 +1,10 @@
+.skolify-install { position: fixed; z-index: 1800; left: 50%; top: max(88px, env(safe-area-inset-top)); transform: translateX(-50%); width: min(430px, calc(100% - 32px)); display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid #ddd; border-radius: 16px; background: #fff; color: #171717; box-shadow: 0 10px 35px #0002; text-align: left; }
+.skolify-install > img { width: 48px; height: 48px; border-radius: 10px; }
+.skolify-install-copy { flex: 1; min-width: 0; }
+.skolify-install strong { font-size: 15px; }
+.skolify-install p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: #555; }
+.skolify-install .skolify-install-help { margin-top: 12px; color: #222; }
+.skolify-install-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.skolify-install-actions button { border: 0; border-radius: 8px; background: #111; color: #fff; padding: 10px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+.skolify-install-actions button + button { background: #f0f0f0; color: #333; }
+.skolify-install-actions button:focus-visible { outline: 2px solid #555; outline-offset: 3px; }
