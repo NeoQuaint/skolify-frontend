@@ -1,5 +1,7 @@
-import React from 'react';import {render,screen} from '@testing-library/react';import CourseAdmissionNote from './CourseAdmissionNote';
-test('UCT shows the supplied NBT note without creating an input or blocking control',()=>{const {container}=render(<CourseAdmissionNote course={{nbt_required:true,admission_note:'NBT required · School-mark match; UCT selection applies.'}}/>);expect(screen.getByText(/NBT required/)).toBeTruthy();expect(container.querySelector('input,button,select')).toBeNull();});
-test('other universities do not acquire a UCT note',()=>{const {container}=render(<CourseAdmissionNote course={{name:'Other course'}}/>);expect(container.textContent).toBe('');});
-
-test('TUT selection note stays subtle without claiming NBT or adding inputs',()=>{const {container}=render(<CourseAdmissionNote course={{admission_note:'School-mark match · TUT selection and available places apply.'}}/>);expect(screen.getByText(/TUT selection/)).toBeTruthy();expect(container.textContent).not.toMatch(/NBT/);expect(container.querySelector('input,button,select')).toBeNull();});
+import React from 'react';
+import {render} from '@testing-library/react';
+import CourseAdmissionNote from './CourseAdmissionNote';
+test('keeps NBT subtle without naming the institution or raw scoring system',()=>{const {container}=render(<CourseAdmissionNote course={{nbt_required:true,admission_note:'NBT required · UCT FPS 450; UCT selection applies.'}}/>);expect(container.textContent).toBe('NBT required · Additional selection applies');expect(container.innerHTML).not.toMatch(/UCT|FPS|450/);expect(container.querySelector('input,button,select')).toBeNull();});
+test.each(['TUT','UFS','UP','UWC','Mandela','NWU','University of Cape Town'])('does not disclose %s in admission notes',name=>{const {container}=render(<CourseAdmissionNote course={{admission_note:'School-mark match · '+name+' selection and available places apply.'}}/>);expect(container.textContent).toBe('Additional selection applies');expect(container.innerHTML).not.toContain(name);});
+test('keeps portfolio and audition requirements generic',()=>{const {container}=render(<CourseAdmissionNote course={{admission_note:'UP portfolio and audition required'}}/>);expect(container.textContent).toBe('Portfolio required · Audition required');});
+test('does not invent a selection note',()=>{const {container}=render(<CourseAdmissionNote course={{name:'Other course'}}/>);expect(container.textContent).toBe('');});

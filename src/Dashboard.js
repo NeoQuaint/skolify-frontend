@@ -1,3 +1,4 @@
+import { previewCourseText } from './coursePreview';
 import SwipePager from './SwipePager';
 import { createPortal } from 'react-dom';
 import CourseScore from './CourseScore';
@@ -68,7 +69,7 @@ function CourseDetailModal({ course, onClose }) {
     <div className="courses-modal-overlay dashboard-course-overlay" onClick={onClose}>
       <div className="courses-modal-container details-modal" onClick={(e) => e.stopPropagation()}>
         <div className="courses-modal-header">
-          <h3 className="courses-modal-title">{course.name}</h3>
+          <h3 className="courses-modal-title">{previewCourseText(course.name, course)}</h3>
           <button className="courses-modal-close" onClick={onClose}>×</button>
         </div>
         {isLoading ? (
@@ -85,7 +86,7 @@ function CourseDetailModal({ course, onClose }) {
             </div>
             <div className="course-details-description">
               <h4>Description</h4>
-              <p>{details.description}</p>
+              <p>{previewCourseText(details.description, details) || 'Course details will be available with your results.'}</p>
               <CourseAdmissionNote course={details} />
             </div>
             {details.additional_info && details.additional_info.length > 0 && (
@@ -93,7 +94,7 @@ function CourseDetailModal({ course, onClose }) {
                 <h4>Additional Information</h4>
                 <ul>
                   {details.additional_info.map((info, idx) => (
-                    <li key={idx}>{info.info_text}</li>
+                    <li key={idx}>{previewCourseText(info.info_text, details)}</li>
                   ))}
                 </ul>
               </div>
@@ -146,7 +147,7 @@ function CourseSelectionModal({ faculty, onClose, selectedCourses, onToggleCours
                   onClick={() => !isDisabled && onToggleCourse(course, faculty.name)}
                 >
                   <div className="course-modal-content">
-                    <div className="course-modal-name">{course.name}</div>
+                    <div className="course-modal-name">{previewCourseText(course.name, course)}</div>
                     <CourseAdmissionNote course={course} />
                     <CourseScore course={course} />
                   </div>
@@ -306,7 +307,7 @@ const Dashboard = () => {
         subjects: data.subjects || [],
         selectedCourses: data.selectedCourses || [],
         eligibleCourses: (data.eligibleCourses || []).slice(0, 50).map(c => ({
-          id: c.id, name: c.name, faculty_name: c.faculty_name, minAPS: c.minAPS
+          id: c.id, name: c.name, faculty_name: c.faculty_name, minAPS: c.minAPS, score_max: c.score_max
         })),
         eligibleFaculties: (data.eligibleFaculties || []).map(f => ({
           id: f.id, name: f.name
@@ -739,7 +740,7 @@ const Dashboard = () => {
                     <div className="review-course-info">
                       <FaBook className="review-course-icon" />
                       <div className="review-course-details">
-                        <span className="review-course-name">{course.name}</span>
+                        <span className="review-course-name">{previewCourseText(course.name, course)}</span>
                         <span className="review-course-faculty">{cleanFacultyName(course.faculty_name || 'N/A')}</span>
                       </div>
                     </div>
